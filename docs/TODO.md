@@ -305,6 +305,8 @@ ______________________________________________________________________
 
 ## Phase 3 — Polyglot Service Implementation (Foundations)
 
+**Repository organization:** All nine service repositories and this platform repository are now owned by the [`project-symphony-suite` GitHub organization](https://github.com/project-symphony-suite), transferred 2026-12-20. Repository ownership only changes remotes and module import paths; service runtime behavior is unchanged.
+
 ### Milestone 3.0 — Cross-Service Standards
 
 **Status:** In Progress (Phase 2 approved; Identity service scaffold is the first Phase 3 implementation).
@@ -328,20 +330,23 @@ ______________________________________________________________________
 
 ### Milestone 3.1 — Identity Service (Go)
 
-- [ ] Task: Scaffold identity-service with strict tooling, health endpoints, config, Dockerfile.
+**Status:** Scaffold complete; identity domain work remains and depends on Phase 4 database conventions.
+
+- [x] Task: Scaffold identity-service with strict tooling, health endpoints, config, Dockerfile.
 
   - Why: Foundation for auth and user ownership.
   - Depends on: 3.0.
   - Expected result: Runnable Go service skeleton.
-  - Verification: `go test`, lint, health/readiness checks pass.
-  - Learning: Go service structure and explicit error handling.
+  - Verification: `make check` passes (gofmt, golangci-lint, `go vet`, compile checks, race-enabled tests, build, govulncheck, and Gitleaks); Docker image build passes; pre-commit hook blocks malformed Go formatting; `/health`, `/ready`, and `/metrics` return HTTP 200 with `X-Request-ID`.
+  - Learning: The scaffold validates runtime config and gives the process health, readiness, structured logs, and a metrics endpoint. Readiness is process-only until dependencies are wired in Phase 4; no identity domain, credentials, tokens, or persistence are implemented.
+  - Repository: [`project-symphony-suite/identity-service`](https://github.com/project-symphony-suite/identity-service); local checkout: `/Users/chandrabhan/Documents/identity-service`; commit `3d08f1a`.
   - Subtasks:
-    - [ ] Module/init structure.
-    - [ ] Config loading/validation.
-    - [ ] `/health`, `/ready`, `/metrics` endpoints.
-    - [ ] Structured logging + correlation ID middleware.
-    - [ ] Dockerfile multi-stage.
-    - [ ] README.
+    - [x] Module/init structure.
+    - [x] Config loading/validation.
+    - [x] `/health`, `/ready`, `/metrics` endpoints.
+    - [x] Structured logging + correlation ID middleware.
+    - [x] Dockerfile multi-stage.
+    - [x] README.
 
 - [ ] Task: Implement basic identity domain (register/login/profile) with PostgreSQL.
 

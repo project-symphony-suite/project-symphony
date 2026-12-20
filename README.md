@@ -4,8 +4,8 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 
 ## Status
 
-**Phase:** 2 — Local Infrastructure and Development Environment (in progress). Phase 1 was approved 2026-12-20. See `docs/TODO.md` and `docs/LOCAL_DEVELOPMENT.md`.\
-**Application code:** Not started (by design). This repository currently contains architecture, roadmap, and governance artifacts only.
+**Phase:** 3 — Polyglot Service Implementation (foundations, in progress). Phase 2 was approved 2026-12-20. See `docs/TODO.md` and `docs/LOCAL_DEVELOPMENT.md`.\
+**Application code:** Identity service scaffold is complete in its independent repository; domain implementation and the other services have not started.
 
 ## Goals
 
@@ -17,7 +17,7 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 ## Repository Model (Hybrid — ADR-0009, A-004)
 
 - **This platform repo (`project-symphony`)**: canonical docs/ADRs/roadmap/TODO, shared contracts, infrastructure, cross-service testing, platform workflows/standards.
-- **Per-service repos (separate GitHub repos)**: `api-gateway`, `identity-service`, `booking-service`, `payment-service`, `search-service`, `matching-service`, `location-service`, `notification-service`, `analytics-service`. Each service is developed, built, tested, versioned, and deployed independently.
+- **Per-service repos (separate GitHub repos under [`project-symphony-suite`](https://github.com/project-symphony-suite))**: [`api-gateway`](https://github.com/project-symphony-suite/api-gateway), [`identity-service`](https://github.com/project-symphony-suite/identity-service), [`booking-service`](https://github.com/project-symphony-suite/booking-service), [`payment-service`](https://github.com/project-symphony-suite/payment-service), [`search-service`](https://github.com/project-symphony-suite/search-service), [`matching-service`](https://github.com/project-symphony-suite/matching-service), [`location-service`](https://github.com/project-symphony-suite/location-service), [`notification-service`](https://github.com/project-symphony-suite/notification-service), and [`analytics-service`](https://github.com/project-symphony-suite/analytics-service). Each service is developed, built, tested, versioned, and deployed independently.
 
 This keeps service delivery independent while preserving a single source of truth for architecture/contracts/governance.
 
