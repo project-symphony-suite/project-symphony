@@ -27,7 +27,7 @@ This document defines the infrastructure learning path and target design for loc
 - OpenTelemetry Collector — telemetry ingestion/export.
 - Prometheus — metrics.
 - Grafana — dashboards.
-- Loki + Promtail/agent — logs.
+- Loki — logs via OTLP from the OpenTelemetry Collector (no separate Promtail container).
 - Tempo or Jaeger — traces.
 
 ### Local rules

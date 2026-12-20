@@ -52,7 +52,7 @@ build-platform:
 scan-platform:
 	@./scripts/scan.sh
 
-.PHONY: up up-core up-full down logs ps infra-check infra-reset
+.PHONY: up up-core up-full down clean logs ps infra-check infra-reset
 
 up: ## Start core dependencies plus observability stack
 	@docker compose --profile core --profile observability up -d
@@ -65,6 +65,8 @@ up-full: ## Start all data dependencies and observability (resource intensive)
 
 down: ## Stop local Compose services; preserve named data volumes
 	@docker compose --profile core --profile full --profile observability down
+
+clean: down ## Stop local Compose services and preserve named data volumes
 
 logs: ## Follow local Compose logs
 	@docker compose --profile core --profile full --profile observability logs -f --tail=100

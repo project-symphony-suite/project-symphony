@@ -210,7 +210,7 @@ ______________________________________________________________________
 
 ### Milestone 2.1 — Local Platform Bootstrap
 
-**Status:** In Progress (Compose model implemented; runtime health verification blocked because Docker Engine is unavailable)
+**Status:** In Progress (quality and Compose runtime verification are blocked by unavailable host tools and Docker Engine)
 **Depends on:** Phase 1 approval.
 
 #### Epic 2.1.1 — Developer Workflow Foundation
@@ -228,7 +228,11 @@ ______________________________________________________________________
 
 #### Epic 2.1.2 — Local Engineering Quality Enforcement (Before CI/CD)
 
-- [x] Task: Establish repository-wide local quality enforcement before first service implementation.
+**Status:** In Progress — scripts and configs exist, but current verification cannot pass until required tools are available and hooks are enabled.
+
+> **Execution environment note (2026-12-20):** `make check` was attempted but could not pass here: `ruff`, `shellcheck`, `gitleaks`, and the Python `yaml` module are unavailable. Docker Engine is also unavailable. Git hooks are present but not installed in this checkout. This is recorded as a blocker; no affected task is newly marked complete.
+
+- [ ] Task: Establish repository-wide local quality enforcement before first service implementation.
   - Why: Engineering standards must be enforced immediately, not deferred to GitHub Actions.
   - Depends on: 2.1.1, Phase 1 approval.
   - Expected result: Local formatting/lint/type/static/test/build/scan hooks and commands work across services.
@@ -240,9 +244,9 @@ ______________________________________________________________________
     - [x] Configure unit test and integration-test infrastructure conventions.
     - [x] Create consistent per-service quality commands (`fmt`, `lint`, `typecheck`, `test`, `build`, `check`).
     - [x] Create repo-level commands for affected/all services (non-zero on failure).
-    - [x] Configure Git hooks (pre-commit/pre-push as appropriate) without bypass policy.
-    - [x] Configure local dependency/secret scanning where practical.
-    - [x] Pin toolchain/dependency versions where appropriate.
+    - [ ] Configure and install Git hooks (pre-commit/pre-push as appropriate) without bypass policy.
+    - [ ] Verify local dependency/secret scanning where practical.
+    - [ ] Pin and verify toolchain/dependency versions where appropriate.
     - [x] Ensure every service README documents dev/test/quality commands.
     - [x] Add agent rule: run relevant checks after generating/modifying code; no task complete until checks pass.
 
@@ -256,7 +260,7 @@ ______________________________________________________________________
   - Verification: Health checks pass; basic connectivity tests.
   - Learning: Container networking, ports, volumes, health checks.
   - Subtasks:
-    - [ ] PostgreSQL with separate DBs/users per service.
+    - [ ] PostgreSQL with separate databases and users per service.
     - [ ] Redis with persistence config for learning.
     - [ ] Kafka (KRaft) + UI.
     - [ ] RabbitMQ + management UI.

@@ -19,6 +19,7 @@ make infra-check
 SYMPHONY_CHECK_OBSERVABILITY=1 make infra-check  # include telemetry health
 make logs
 make down          # stop containers, preserve named volumes
+make clean         # same non-destructive stop operation
 make infra-reset   # destructive: remove containers and all named data volumes
 ```
 
@@ -28,10 +29,13 @@ Services use named volumes and bind published ports to `127.0.0.1`. Do not publi
 
 | Component | URL / address | Local credentials |
 |---|---|---|
-| PostgreSQL | `localhost:5432` | `symphony` / `symphony_local_only`; databases `symphony`, `identity`, `booking`, `payment` |
+| PostgreSQL admin | `localhost:5432` | `symphony` / `symphony_local_only`; bootstrap database `symphony` |
+| Identity database | `localhost:5432/identity` | `identity` / `identity_local_only` |
+| Booking database | `localhost:5432/booking` | `booking` / `booking_local_only` |
+| Payment database | `localhost:5432/payment` | `payment` / `payment_local_only` |
 | Redis | `localhost:6379` | none |
 | Kafka | `localhost:9092` | none; UI `http://localhost:8080` |
-| RabbitMQ | `amqp://guest:guest@localhost:5672` | UI `http://localhost:15672` (`guest` / `guest`) |
+| RabbitMQ | `amqp://symphony:symphony_local_only@localhost:5672` | UI `http://localhost:15672` (`symphony` / `symphony_local_only`) |
 | OpenSearch | `http://localhost:9200` | none; Dashboards `http://localhost:5601` |
 | ClickHouse | `http://localhost:8123` | `symphony` / `symphony_local_only`; native `localhost:9000` |
 | MinIO | `http://localhost:9002` | `minioadmin` / `minioadmin_local_only`; console `http://localhost:9001` |
@@ -45,7 +49,7 @@ The OTEL Collector accepts OTLP traces, metrics, and logs and exports them to Te
 
 ## PostgreSQL databases
 
-The first initialization creates `identity`, `booking`, and `payment` databases owned by the shared local `symphony` role. This is a local convenience only. Production follows database-per-service with distinct credentials and network policy. The init script only runs on an empty data volume; `make infra-reset` reinitializes it.
+The first initialization creates `identity`, `booking`, and `payment` databases, each owned by its matching local role. The `symphony` bootstrap role is an admin for initialization only. Override the service passwords in untracked `.env`. The init script only runs on an empty data volume; `make infra-reset` reinitializes it. This local setup mirrors the database-per-service ownership model; production still requires individually scoped credentials, network policy, and managed secret storage.
 
 ## Troubleshooting and verification
 

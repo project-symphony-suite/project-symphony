@@ -1,6 +1,6 @@
 # Quality Standards (Local Enforcement Before CI/CD)
 
-**Status:** Implemented (Phase 2, Epic 2.1.2 foundation) — local quality enforcement is active in the platform repo; per-service repositories inherit the same command contract as they are created.\
+**Status:** Configured (Phase 2, Epic 2.1.2 foundation) — local quality enforcement is implemented in the platform repo; every required tool must be available for checks to pass. The current execution environment is missing tools listed in `docs/TODO.md`.\
 **Purpose:** Enforce Project Symphony engineering standards locally with fast, deterministic, non-zero-failing checks. GitHub Actions will later reuse the same commands; CI is not the first quality gate.
 
 ## 1. Principles
@@ -156,7 +156,7 @@ Exceptions are rare and temporary.
 ## 13. Current Status (Platform Repo Foundation)
 
 - [x] Quality standards documented (this file).
-- [x] Local toolchain installed/pinned for this environment: `ruff 0.17.8`, `mdformat 1.0.0`, `yamllint 1.38.0`, `shellcheck 0.12.0`, `gitleaks 8.30.1`. A real `make` binary is not installed; a repository-compatible shim is available at `~/.local/bin/make` (must be on PATH).
+- [x] Tool versions selected for the baseline: `ruff 0.17.8`, `mdformat 1.0.0`, `yamllint 1.38.0`, `shellcheck 0.12.0`, `gitleaks 8.30.1`. Availability is environment-specific; see the current execution note in `docs/TODO.md`.
 - [x] Platform repo command contract implemented: `fmt`, `fmt-check`, `lint`, `typecheck`, `test`, `build`, `scan`, `check`, `check-all`, `hooks`.
 - [x] Repo-level check runner implemented (`scripts/check.sh`) with non-zero failure.
 - [x] Git hooks implemented in `.githooks/`; install with `make hooks`.
