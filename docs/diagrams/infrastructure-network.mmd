@@ -6,19 +6,19 @@ flowchart TB
   WAF[WAF]
   ALB[ALB]
 
-  subgraph VPC[VPC 10.0.0.0/16]
-    subgraph Public[Public Subnets (Multi-AZ)]
+  subgraph VPC["VPC 10.0.0.0/16"]
+    subgraph Public["Public Subnets (Multi-AZ)"]
       NAT[NAT Gateway]
       IGW[Internet Gateway]
     end
 
-    subgraph App[Private App Subnets (Multi-AZ)]
+    subgraph App["Private App Subnets (Multi-AZ)"]
       EKS[EKS Worker Nodes / Pods]
       GWPod[Gateway Pods]
       SvcPods[Service Pods]
     end
 
-    subgraph Data[Private Data Subnets (Multi-AZ)]
+    subgraph Data["Private Data Subnets (Multi-AZ)"]
       RDS[(RDS PostgreSQL)]
       ElastiCache[(ElastiCache Redis)]
       MSK[(MSK/Kafka or self-managed)]
