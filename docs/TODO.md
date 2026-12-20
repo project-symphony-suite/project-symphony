@@ -206,7 +206,9 @@ ______________________________________________________________________
 
 ## Phase 2 — Local Infrastructure and Development Environment
 
-**Phase status:** Implementation complete; awaiting the Phase 2 review/approval gate before Phase 3 begins.
+**Phase status:** Completed and approved (2026-12-20; user explicitly directed continuation into Phase 3).
+
+**Phase 2 review:** Exit criteria passed: all core/full/observability services healthy; per-service PostgreSQL roles/databases and basic store connectivity checked; sample telemetry visible in Loki, Prometheus, and Tempo; local quality gates passed; malformed YAML was blocked by pre-commit; resource snapshot and local image/volume usage documented. Learning review: profiles let the local lab trade breadth for resource use, and one PostgreSQL engine can serve isolated service databases and roles during development.
 
 > **Repo model (A-004/ADR-0009):** Platform repo = docs/contracts/infra/testing. Each service gets its own GitHub repo at implementation time; do not add service runtime code into platform repo.
 
@@ -305,7 +307,7 @@ ______________________________________________________________________
 
 ### Milestone 3.0 — Cross-Service Standards
 
-**Status:** Not Started
+**Status:** In Progress (Phase 2 approved; Identity service scaffold is the first Phase 3 implementation).
 **Depends on:** Phase 2 (including Epic 2.1.2 local quality enforcement).
 
 - [ ] Task: Apply and verify per-language quality toolchain and CI-ready templates for first services.
