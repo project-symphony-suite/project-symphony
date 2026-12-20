@@ -309,146 +309,47 @@ ______________________________________________________________________
 
 ### Milestone 3.0 — Cross-Service Standards
 
-**Status:** In Progress (Phase 2 approved; Identity service scaffold is the first Phase 3 implementation).
+**Status:** Scaffold command contracts and local gates completed. Domain-specific service work is paused after the operational scaffolding round.
 **Depends on:** Phase 2 (including Epic 2.1.2 local quality enforcement).
 
-- [ ] Task: Apply and verify per-language quality toolchain and CI-ready templates for first services.
+- [x] Task: Apply and verify per-language local quality toolchains for all nine service repositories.
+  - Expected result: Each repo has documented run/configuration, formatting, lint/type, test, build, scan commands and Git hooks.
+  - Verification: All nine service checks passed; dependency/secret scans passed; Docker builds passed for all nine.
+  - Learning: Shared command names allow the polyglot suite to keep independent toolchains while providing a predictable developer workflow.
+- [x] Task: Demonstrate the port/adapter rule for the scaffolded external-provider boundaries.
+  - Expected result: Provider-neutral Payment and Notification ports, simulator adapters, composition wiring, and reusable contract tests.
+  - Verification: Payment provider tests and Notification email/SMS/push adapter contract tests passed; no real provider SDK or external payment/delivery calls are configured.
+  - Learning: Provider boundaries can be tested without network access or vendor credentials.
 
-  - Why: Enforce constitution standards consistently from the first line of service code.
-  - Depends on: Phase 2, Epic 2.1.2.
-  - Expected result: Lint/format/type/test/build commands per service; local hooks pass; same commands reusable in CI.
-  - Verification: Commands run locally; intentional violations fail; CI config linted when added.
-  - Learning: Polyglot quality enforcement.
+**Pause boundary:** Operational scaffolding is complete. Remaining Phase 3 domain APIs, database/event integrations, and live external integrations are intentionally paused for a later work round.
 
-- [ ] Task: Define and enforce external-integration port/adapter template.
+### Milestones 3.1–3.9 — Operational Service Scaffolds
 
-  - Why: Prevent vendor lock-in and keep domain logic provider-neutral.
-  - Depends on: 3.0 toolchain task.
-  - Expected result: Standard port/adapter folder/interface pattern, config-based adapter wiring, and contract-test pattern per language.
-  - Verification: Sample port + simulator adapter + contract test passes; no vendor SDK import in domain layer.
-  - Learning: Hexagonal architecture and dependency inversion at integration boundaries.
+All nine repos have an operational process scaffold (validated config, health/readiness/metrics, request IDs and structured logs as applicable), documented local commands, hooks, checks and Dockerfiles. Readiness is process-only until dependencies are wired. No database, domain workflow, event consumer/producer, or live provider integration is implemented in this scaffolding round.
 
-### Milestone 3.1 — Identity Service (Go)
+| Milestone | Repository | Scaffold commit | Verification |
+|---|---|---|---|
+| 3.1 Identity (Go) | [identity-service](https://github.com/project-symphony-suite/identity-service) | `3d08f1a`, `8dd3676` | `make check`, Docker build, operational endpoints |
+| 3.2 API Gateway (TypeScript/Node.js) | [api-gateway](https://github.com/project-symphony-suite/api-gateway) | `cf693aa`, `18f6423` | `npm run check`, Docker build |
+| 3.3 Booking (Java 21) | [booking-service](https://github.com/project-symphony-suite/booking-service) | `ba6dd8a`, `61c3ce5` | Maven format, Checkstyle, compiler, tests, build, OSV, Gitleaks, Docker build |
+| 3.4 Payment (Java 21) | [payment-service](https://github.com/project-symphony-suite/payment-service) | `326f6fc`, `3ad3b91` | Maven format, Checkstyle, compiler, tests, build, OSV, Gitleaks, Docker build |
+| 3.5 Search (Python) | [search-service](https://github.com/project-symphony-suite/search-service) | `e55d250` | `make check`, integration tests, Docker build, operational endpoints |
+| 3.6 Location (Rust) | [location-service](https://github.com/project-symphony-suite/location-service) | `72e8642` | `make check`, Docker build, operational endpoints |
+| 3.7 Matching (Go) | [matching-service](https://github.com/project-symphony-suite/matching-service) | `281728a` | `make check`, Docker build, operational endpoints |
+| 3.8 Notification (TypeScript/Node.js) | [notification-service](https://github.com/project-symphony-suite/notification-service) | `95ce451` | `npm run check`, adapter contract tests, Docker build |
+| 3.9 Analytics (Python) | [analytics-service](https://github.com/project-symphony-suite/analytics-service) | `3b3ef17`, `4995c05` | `make check` (83.64% coverage), integration test, Docker build |
 
-**Status:** Scaffold complete; identity domain work remains and depends on Phase 4 database conventions.
+### Deferred Phase 3 Domain Work
 
-- [x] Task: Scaffold identity-service with strict tooling, health endpoints, config, Dockerfile.
-
-  - Why: Foundation for auth and user ownership.
-  - Depends on: 3.0.
-  - Expected result: Runnable Go service skeleton.
-  - Verification: `make check` passes (gofmt, golangci-lint, `go vet`, compile checks, race-enabled tests, build, govulncheck, and Gitleaks); Docker image build passes; pre-commit hook blocks malformed Go formatting; `/health`, `/ready`, and `/metrics` return HTTP 200 with `X-Request-ID`.
-  - Learning: The scaffold validates runtime config and gives the process health, readiness, structured logs, and a metrics endpoint. Readiness is process-only until dependencies are wired in Phase 4; no identity domain, credentials, tokens, or persistence are implemented.
-  - Repository: [`project-symphony-suite/identity-service`](https://github.com/project-symphony-suite/identity-service); local checkout: `/Users/chandrabhan/Documents/identity-service`; commit `3d08f1a`.
-  - Subtasks:
-    - [x] Module/init structure.
-    - [x] Config loading/validation.
-    - [x] `/health`, `/ready`, `/metrics` endpoints.
-    - [x] Structured logging + correlation ID middleware.
-    - [x] Dockerfile multi-stage.
-    - [x] README.
-
-- [ ] Task: Implement basic identity domain (register/login/profile) with PostgreSQL.
-
-  - Why: Core auth/user flows.
-  - Depends on: 3.1 scaffold, Phase 4 DB conventions.
-  - Expected result: Basic JWT auth flow works.
-  - Verification: Unit/integration tests; manual API calls.
-  - Learning: Password hashing, token lifecycle, auth boundaries.
-
-### Milestone 3.2 — API Gateway (TypeScript/Node.js)
-
-- [ ] Task: Scaffold gateway with strict TS config and runtime validation.
-  - Why: Single entry point and policy enforcement.
-  - Depends on: 3.0.
-  - Expected result: Runnable TS gateway skeleton.
-  - Verification: `tsc --noEmit`, lint, tests, health checks.
-  - Learning: Strict TS in real services.
-  - Subtasks:
-    - [ ] tsconfig strict flags.
-    - [ ] Fastify/Express decision (ADR if needed) and setup.
-    - [ ] Request validation/error handling.
-    - [ ] Auth middleware (JWT verification).
-    - [ ] Rate limiting with Redis.
-    - [ ] Proxy/routing to identity.
-
-### Milestone 3.3 — Booking Service (Java/Kotlin)
-
-- [ ] Task: Scaffold booking-service (choose Java or Kotlin via ADR) with strict build.
-  - Why: Transactional core domain.
-  - Depends on: 3.0.
-  - Expected result: Runnable service skeleton.
-  - Verification: build/tests/static checks pass.
-  - Learning: JVM service structure and typed domain modeling.
-  - Subtasks:
-    - [ ] Build tool (Gradle/Maven) decision.
-    - [ ] Health/metrics/config.
-    - [ ] Domain model for Booking/Inventory state machine.
-    - [ ] PostgreSQL integration.
-
-### Milestone 3.4 — Payment Service (Java/Kotlin)
-
-- [ ] Task: Scaffold payment-service and payment simulator.
-  - Why: Financial workflow with safe simulated provider.
-  - Depends on: 3.0.
-  - Expected result: Runnable service + simulator.
-  - Verification: tests pass; simulated payment flows.
-  - Learning: Idempotency and ledger-style records.
-  - Subtasks:
-    - [ ] Define `PaymentProvider` port (domain-owned interface).
-    - [ ] Implement `SimulatedPaymentGatewayAdapter` (configurable latency/failure).
-    - [ ] Wire adapter via config/DI composition root (no vendor SDK in domain).
-    - [ ] Add port contract tests reusable for future adapters.
-
-### Milestone 3.5 — Search Service (Python)
-
-- [ ] Task: Scaffold search-service with strict typing and OpenSearch client.
-  - Why: Discovery read model.
-  - Depends on: 3.0.
-  - Expected result: Runnable FastAPI/service skeleton.
-  - Verification: ruff/pyright/mypy/tests pass.
-  - Learning: Typed Python service boundaries.
-
-### Milestone 3.6 — Location Service (Rust)
-
-- [ ] Task: Scaffold location-service with strict clippy/rustfmt.
-  - Why: High-throughput real-time geo updates.
-  - Depends on: 3.0.
-  - Expected result: Runnable Rust service skeleton.
-  - Verification: `cargo fmt`, `cargo clippy`, tests pass.
-  - Learning: Rust service design, ownership, explicit errors.
-
-### Milestone 3.7 — Matching Service (Go)
-
-- [ ] Task: Scaffold matching-service.
-  - Why: Concurrent ride matching.
-  - Depends on: 3.0, Location API contract draft.
-  - Expected result: Runnable Go service skeleton.
-  - Verification: lint/tests/health checks.
-  - Learning: concurrency patterns and timeouts.
-
-### Milestone 3.8 — Notification Service (TypeScript/Node.js)
-
-- [ ] Task: Scaffold notification-service and provider simulator adapters.
-  - Why: Async fan-out delivery.
-  - Depends on: 3.0.
-  - Expected result: Runnable service + simulated email/SMS/push.
-  - Verification: tests; simulated delivery records.
-  - Learning: async worker design.
-  - Subtasks:
-    - [ ] Define provider-neutral ports (`EmailSender`, `SmsSender`, `PushSender`).
-    - [ ] Implement simulator adapters for each port.
-    - [ ] Ensure no provider SDK/types leak into domain/use cases.
-    - [ ] Add port contract tests for adapter swappability.
-
-### Milestone 3.9 — Analytics Service (Python)
-
-- [ ] Task: Scaffold analytics-service and ingestion pipeline skeleton.
-  - Why: Event-driven reporting.
-  - Depends on: 3.0.
-  - Expected result: Runnable service with ClickHouse connectivity.
-  - Verification: tests/lint/type checks.
-  - Learning: analytical ingestion patterns.
+- [ ] Identity register/login/profile, credentials, tokens, and PostgreSQL.
+- [ ] Gateway routing, JWT verification, request policy, rate limiting, and upstream proxy.
+- [ ] Booking state model, inventory, and PostgreSQL integration.
+- [ ] Payment intents, ledger/idempotency workflow, and simulator failure/latency scenarios.
+- [ ] Search indexing and OpenSearch integration.
+- [ ] Location updates, Redis GEO, and WebSocket flow.
+- [ ] Matching algorithm and Location API integration.
+- [ ] Notification queues, delivery workflows, and real provider configuration.
+- [ ] Analytics ingestion and ClickHouse/Kafka integration.
 
 ______________________________________________________________________
 

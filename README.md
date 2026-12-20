@@ -4,8 +4,8 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 
 ## Status
 
-**Phase:** 3 — Polyglot Service Implementation (foundations, in progress). Phase 2 was approved 2026-12-20. See `docs/TODO.md` and `docs/LOCAL_DEVELOPMENT.md`.\
-**Application code:** Identity service scaffold is complete in its independent repository; domain implementation and the other services have not started.
+**Phase:** Phase 3 service scaffolding is complete; remaining Phase 3 domain and integration work is paused for later. Phase 2 was approved 2026-12-20. See `docs/TODO.md` and `docs/LOCAL_DEVELOPMENT.md`.\
+**Application code:** All nine independent service repositories have operational scaffolds, local quality gates, and documented run commands. Payment and Notification also have provider ports, simulator adapters, and contract tests. Domain behavior, persistence, and external integrations remain deferred.
 
 ## Goals
 

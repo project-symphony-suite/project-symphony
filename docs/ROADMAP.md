@@ -31,6 +31,8 @@ Architecture → Explanation → Approval → Implementation → Testing → Ver
 - External integrations (payment/messaging/maps/storage etc.) must use port/adapter boundaries: domain owns port interface; simulator/vendor adapters wired by config/DI; no vendor SDK in domain logic.
 - Exit criteria: each service runs locally, passes quality gates, exposes health/metrics, has documented API, and any external integration is swappable via adapter + config.
 
+**Scaffold checkpoint (2026-12-20):** All nine operational service scaffolds are complete. The remaining Phase 3 work—domain APIs, service-specific behavior, and their integrations—is paused for a later round at the user's direction; the full Phase 3 exit criteria have not yet been met.
+
 ## Phase 4 — Database and Data Architecture
 
 **Goal:** Implement real data ownership and persistence patterns.

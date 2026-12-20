@@ -63,6 +63,8 @@ This document records the initial technology choices for Phase 1. Final/changed 
 | Provider contracts | Provider-neutral domain ports | Stable internal model | provider-shaped domain | map provider payloads in adapters |
 | Integration testing | Port contract tests + adapter tests | Ensure swappability | ad-hoc tests | every adapter passes same contract tests |
 
+JVM scaffold toolchain selection is recorded in [ADR-0010](adr/0010-jvm-service-toolchain.md): Java 21 and Maven 3.10.3 for Booking and Payment.
+
 ## 4. Rejected / Deferred (Initial)
 
 | Technology | Status | Reason |
