@@ -38,6 +38,8 @@ This document defines the infrastructure learning path and target design for loc
 - Named volumes for persistence; documented reset commands.
 - `make`/task targets for up/down/logs/reset/test.
 
+See [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) for the implemented Compose profiles, ports, local credentials, resource limits, verification, and reset procedure.
+
 ## 4. Target AWS Architecture (High Level)
 
 ### Network

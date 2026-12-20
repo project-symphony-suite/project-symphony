@@ -210,7 +210,7 @@ ______________________________________________________________________
 
 ### Milestone 2.1 — Local Platform Bootstrap
 
-**Status:** Not Started
+**Status:** In Progress (Compose model implemented; runtime health verification blocked because Docker Engine is unavailable)
 **Depends on:** Phase 1 approval.
 
 #### Epic 2.1.1 — Developer Workflow Foundation
@@ -249,6 +249,7 @@ ______________________________________________________________________
 #### Epic 2.1.3 — Docker Compose Core Dependencies
 
 - [ ] Task: Implement Compose stack for core data dependencies.
+  - Status: In Progress — all requested services and profiles are defined in `compose.yaml`; `docker compose config --quiet` passes. Runtime health/connectivity checks remain blocked until Docker Engine is available.
   - Why: Services need local DB/cache/broker/storage.
   - Depends on: 2.1.1, 2.1.2.
   - Expected result: PostgreSQL, Redis, Kafka, RabbitMQ, OpenSearch, ClickHouse, MinIO running.
@@ -267,9 +268,10 @@ ______________________________________________________________________
 
 ### Milestone 2.2 — Local Observability Stack
 
-**Status:** Not Started
+**Status:** In Progress (config implemented; live ingestion verification blocked until Docker Engine is available)
 
 - [ ] Task: Add OTEL Collector, Prometheus, Grafana, Loki, Tempo/Jaeger to local stack.
+  - Status: In Progress — collector pipeline and backend/datasource configs added; live ingestion verification remains blocked until Docker Engine is available.
   - Why: Observability from day one.
   - Depends on: 2.1.2.
   - Expected result: Telemetry pipeline runs locally.
@@ -286,6 +288,7 @@ ______________________________________________________________________
 ### Milestone 2.3 — Local Infra Verification
 
 - [ ] Task: Verify local stack and document resource usage.
+  - Status: Blocked — Docker Desktop was requested to start but its daemon socket is unavailable. Health endpoints and CPU/RAM/disk measurements therefore cannot be reported yet.
   - Why: Confirm lab is usable on your machine.
   - Depends on: 2.2.
   - Expected result: Resource baseline and troubleshooting notes.

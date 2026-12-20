@@ -1,0 +1,59 @@
+# Local Development Environment
+
+## Requirements
+
+- Docker Desktop or Docker Engine with the Compose v2 plugin.
+- At least 16 GB RAM and 40 GB free disk for selective use. The full profile is intended for machines with 32 GB RAM and 100 GB free disk.
+- `make` and the repository's documented quality tools for `make check`.
+
+## Start profiles
+
+Copy `.env.example` to `.env` if you need custom local credentials or ports. The committed defaults are local-only placeholders; keep `.env` untracked.
+
+```sh
+make up-core       # PostgreSQL, Redis, Kafka + UI, RabbitMQ
+make up            # core plus OTEL Collector, Prometheus, Grafana, Loki, Tempo
+make up-full       # all profiles; adds OpenSearch, ClickHouse, MinIO
+make ps
+make infra-check
+SYMPHONY_CHECK_OBSERVABILITY=1 make infra-check  # include telemetry health
+make logs
+make down          # stop containers, preserve named volumes
+make infra-reset   # destructive: remove containers and all named data volumes
+```
+
+Services use named volumes and bind published ports to `127.0.0.1`. Do not publish these development endpoints to a network. OpenSearch security is disabled for this isolated local profile. Do not reuse its settings or placeholder credentials outside local development.
+
+## Endpoints
+
+| Component | URL / address | Local credentials |
+|---|---|---|
+| PostgreSQL | `localhost:5432` | `symphony` / `symphony_local_only`; databases `symphony`, `identity`, `booking`, `payment` |
+| Redis | `localhost:6379` | none |
+| Kafka | `localhost:9092` | none; UI `http://localhost:8080` |
+| RabbitMQ | `amqp://guest:guest@localhost:5672` | UI `http://localhost:15672` (`guest` / `guest`) |
+| OpenSearch | `http://localhost:9200` | none; Dashboards `http://localhost:5601` |
+| ClickHouse | `http://localhost:8123` | `symphony` / `symphony_local_only`; native `localhost:9000` |
+| MinIO | `http://localhost:9002` | `minioadmin` / `minioadmin_local_only`; console `http://localhost:9001` |
+| Prometheus | `http://localhost:9090` | none |
+| Grafana | `http://localhost:3000` | `admin` / `admin_local_only` |
+| Loki | `http://localhost:3100` | none |
+| Tempo | `http://localhost:3200` | none |
+| OTLP | `localhost:4317` gRPC, `localhost:4318` HTTP | none |
+
+The OTEL Collector accepts OTLP traces, metrics, and logs and exports them to Tempo, Prometheus, and Loki. Grafana provisions all three data sources. Prometheus scrapes itself and the Collector's OTEL metrics endpoint; application services are added as they are implemented.
+
+## PostgreSQL databases
+
+The first initialization creates `identity`, `booking`, and `payment` databases owned by the shared local `symphony` role. This is a local convenience only. Production follows database-per-service with distinct credentials and network policy. The init script only runs on an empty data volume; `make infra-reset` reinitializes it.
+
+## Troubleshooting and verification
+
+- Docker daemon unavailable: start Docker Desktop / Docker Engine, then retry `make infra-check`.
+- Port already allocated: override the matching variable in `.env` (for example `GRAFANA_PORT=3001`), then recreate the affected service.
+- Health check is starting: wait for the configured start period, then inspect `make logs` and `make ps`.
+- OpenSearch exits early on Linux: set `vm.max_map_count=262144` on the host as required by OpenSearch.
+- Lost local state: `make infra-reset` deletes every Compose named volume, including databases and telemetry.
+- Config-only validation works without a running daemon: `docker compose --profile core --profile full --profile observability config --quiet`.
+
+`make infra-check` validates the Compose model, requires a running Docker daemon, and checks health for core services. Set `SYMPHONY_CHECK_FULL=1` or `SYMPHONY_CHECK_OBSERVABILITY=1` to include those profiles after starting them.

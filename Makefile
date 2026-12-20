@@ -51,3 +51,30 @@ build-platform:
 
 scan-platform:
 	@./scripts/scan.sh
+
+.PHONY: up up-core up-full down logs ps infra-check infra-reset
+
+up: ## Start core dependencies plus observability stack
+	@docker compose --profile core --profile observability up -d
+
+up-core: ## Start core dependencies only (Postgres, Redis, Kafka, RabbitMQ)
+	@docker compose --profile core up -d
+
+up-full: ## Start all data dependencies and observability (resource intensive)
+	@docker compose --profile core --profile full --profile observability up -d
+
+down: ## Stop local Compose services; preserve named data volumes
+	@docker compose --profile core --profile full --profile observability down
+
+logs: ## Follow local Compose logs
+	@docker compose --profile core --profile full --profile observability logs -f --tail=100
+
+ps: ## Show local Compose service status
+	@docker compose --profile core --profile full --profile observability ps
+
+infra-check: ## Validate Compose/configs and check running dependency health
+	@docker compose --profile core --profile full --profile observability config --quiet
+	@./scripts/infra-check.sh
+
+infra-reset: ## Remove local Compose services and all their named data volumes
+	@docker compose --profile core --profile full --profile observability down --volumes --remove-orphans

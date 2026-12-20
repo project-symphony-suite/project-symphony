@@ -4,7 +4,7 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 
 ## Status
 
-**Phase:** 1 — Architecture and System Design (approved 2026-12-20). Next: Phase 2 (local dev + quality enforcement) before any service implementation.\
+**Phase:** 2 — Local Infrastructure and Development Environment (in progress). Phase 1 was approved 2026-12-20. See `docs/TODO.md` and `docs/LOCAL_DEVELOPMENT.md`.\
 **Application code:** Not started (by design). This repository currently contains architecture, roadmap, and governance artifacts only.
 
 ## Goals
@@ -51,6 +51,7 @@ This keeps service delivery independent while preserving a single source of trut
 - `docs/DISASTER_RECOVERY.md` — backup, RTO/RPO, failure response
 - `docs/COST_MODEL.md` — local resource needs and cloud cost estimate
 - `docs/QUALITY_STANDARDS.md` — local quality gates (before CI/CD)
+- `docs/LOCAL_DEVELOPMENT.md` — Compose profiles, endpoints, verification, and troubleshooting
 - `docs/adr/` — Architecture Decision Records (incl. port/adapter no-vendor-lock-in rule)
 - `docs/diagrams/` — Mermaid diagrams
 
@@ -82,6 +83,6 @@ make scan       # secret scan (gitleaks)
 
 Tool versions currently used locally: `ruff 0.17.8`, `mdformat 1.0.0`, `yamllint 1.38.0`, `shellcheck 0.12.0`, `gitleaks 8.30.1`. Each service repo will implement the same command contract with its language-specific strict toolchain.
 
-## Next Step
+## Local infrastructure
 
-Phase 2.1.1 and 2.1.2 complete. Next: Docker Compose core dependencies (Epic 2.1.3) after your approval/gate.
+See [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md) for `make up-core`, `make up`, `make up-full`, health checks, endpoints, and cleanup. Docker Compose configuration is validated with `make infra-check`; live health verification requires Docker Engine.
