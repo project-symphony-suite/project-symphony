@@ -3,6 +3,7 @@
 ## 1. Goals
 
 Observability must answer:
+
 - What is happening now?
 - What changed?
 - Where is the failure?
@@ -12,18 +13,21 @@ Observability must answer:
 ## 2. Pillars
 
 ### Logs
+
 - Structured JSON logs.
 - Required fields: `timestamp`, `level`, `service`, `env`, `correlation_id`, `trace_id` (if available), `span_id` (if available), `event`, `error_code`, `details`.
 - No secrets/PII in logs.
 - Centralized in Loki (local) / CloudWatch+Loki or equivalent (cloud).
 
 ### Metrics
+
 - Prometheus format metrics.
 - Service-level RED: Rate, Errors, Duration.
 - Infrastructure USE: Utilization, Saturation, Errors.
 - Business metrics: bookings created/confirmed/failed, payment success/failure, match latency, notification delivery.
 
 ### Traces
+
 - OpenTelemetry instrumentation.
 - W3C trace context propagation across HTTP/gRPC/events where possible.
 - Export via OTEL Collector to Tempo/Jaeger.
@@ -89,6 +93,7 @@ SLOs are learning targets, not contractual SLAs.
 ## 8. Runbooks & Incident Response
 
 Each alert should map to a runbook with:
+
 - meaning,
 - likely causes,
 - checks (logs/metrics/traces/DB),

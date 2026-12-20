@@ -16,6 +16,7 @@ This document defines the infrastructure learning path and target design for loc
 ## 3. Local Development Infrastructure (Phase 2+)
 
 ### Core dependencies (Docker Compose)
+
 - PostgreSQL (one engine, separate DBs/users per service) — transactional stores.
 - Redis — cache/rate limit/idempotency/geo.
 - Kafka + Zookeeper/KRaft (KRaft preferred) + Kafka UI — event backbone.
@@ -30,6 +31,7 @@ This document defines the infrastructure learning path and target design for loc
 - Tempo or Jaeger — traces.
 
 ### Local rules
+
 - All services bind to localhost unless explicitly needed.
 - Use `.env.example`; never commit real secrets.
 - Resource limits in Compose where possible.
@@ -39,6 +41,7 @@ This document defines the infrastructure learning path and target design for loc
 ## 4. Target AWS Architecture (High Level)
 
 ### Network
+
 - 1 VPC per environment (e.g., `10.0.0.0/16`).
 - 3 AZs for HA design (minimum 2 in constrained lab).
 - Public subnets: ALB, NAT Gateway, bastion (if used).
@@ -51,11 +54,13 @@ This document defines the infrastructure learning path and target design for loc
 - NACLs: coarse stateless controls.
 
 ### Compute
+
 - EKS for orchestration (primary learning target).
 - EC2 node groups (managed) initially; consider Fargate selectively.
 - ECR for container images.
 
 ### Data
+
 - RDS PostgreSQL (Multi-AZ for prod-like; single-AZ for cost lab with ADR).
 - ElastiCache Redis (replication in prod-like).
 - MSK (Kafka) or self-managed Kafka on K8s for lab (cost trade-off documented).
@@ -64,6 +69,7 @@ This document defines the infrastructure learning path and target design for loc
 - ClickHouse self-managed on K8s initially (managed alternatives evaluated).
 
 ### Edge
+
 - Route 53 for DNS.
 - CloudFront for CDN (selected static/cacheable paths).
 - AWS WAF on ALB/CloudFront.
@@ -71,6 +77,7 @@ This document defines the infrastructure learning path and target design for loc
 - ALB for HTTP/HTTPS ingress; NLB only if needed for TCP/WS specifics.
 
 ### Security/ops
+
 - IAM roles (IRSA for K8s pods), least privilege.
 - KMS for encryption keys.
 - Secrets Manager/SSM Parameter Store for secrets.
@@ -94,6 +101,7 @@ This document defines the infrastructure learning path and target design for loc
 | Private subnets | NAT/Internet | 443/TCP | Updates, APIs (controlled) |
 
 Rules:
+
 - No direct public access to DB/broker/admin UIs.
 - Admin UIs only via port-forward/VPN/bastion in controlled setups.
 - DNS private resolution inside VPC.
@@ -101,6 +109,7 @@ Rules:
 ## 6. Infrastructure as Code (Terraform)
 
 ### Structure (planned)
+
 ```
 infrastructure/terraform/
   modules/
@@ -119,6 +128,7 @@ infrastructure/terraform/
 ```
 
 ### Rules
+
 - Remote state with locking (S3 + DynamoDB) for cloud envs.
 - No manual console drift; import/document exceptions.
 - Plan before apply; approval before apply/destroy.
@@ -155,4 +165,3 @@ infrastructure/terraform/
 | Network misconfiguration | Outage/security hole | Diagram + IaC + review + tests |
 | Secret leakage | Security incident | No secrets in git, scanning, least privilege |
 | Terraform state corruption | Infra drift/loss | Remote state, locking, backups |
-

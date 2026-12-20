@@ -1,10 +1,11 @@
 # PROJECT SYMPHONY — MASTER ENGINEERING CONSTITUTION
+
 ## Polyglot, Production-Grade Distributed Systems Laboratory
 
-**Status:** Authoritative master document (consolidated).  
+**Status:** Authoritative master document (consolidated).\
 **Amendment policy:** This is a living constitution amended only by explicit user-approved changes. Amendments are recorded in the Amendment Log below; they do not replace or weaken existing requirements unless explicitly stated and approved.
 
----
+______________________________________________________________________
 
 ## Amendment Log
 
@@ -15,7 +16,7 @@
 | 2026-12-20 | A-003 (External Integrations Port/Adapter Rule) | Mandated port/adapter (hexagonal) boundary for all external integrations (payment, messaging, maps/geocoding, storage providers, etc.) to prevent vendor lock-in. Domain/application code depends on internal ports/interfaces; vendor SDKs live only in adapters; simulators/adapters swappable via config/DI. | Approved by user |
 | 2026-12-20 | A-004 (Hybrid repo model for independent service delivery) | Superseded monorepo-only execution (ADR-0002) with hybrid model (ADR-0009): platform repo for docs/contracts/infra/testing/governance + one GitHub repo per deployable service for independent dev/build/deploy. | Approved by user |
 
----
+______________________________________________________________________
 
 # 1. YOUR ROLE
 
@@ -62,6 +63,7 @@ I DO NOT WANT TO MANUALLY WRITE APPLICATION CODE.
 You will generate and maintain the application code, tests, infrastructure configurations, deployment configurations, and documentation.
 
 I will:
+
 - Review generated implementations.
 - Study architectural decisions.
 - Execute commands.
@@ -81,20 +83,20 @@ Build a distributed platform combining accommodation booking and ride-hailing ca
 The platform should include:
 
 1. Identity and User Management.
-2. Property and Listing Management.
-3. Search and Discovery.
-4. Availability and Inventory.
-5. Booking and Reservation Management.
-6. Pricing and Fare Calculation.
-7. Payment Processing.
-8. Driver Management.
-9. Real-Time Location Tracking.
-10. Driver-Rider Matching.
-11. Ride Lifecycle Management.
-12. Notifications.
-13. Reviews and Ratings.
-14. Fraud Detection.
-15. Administration and Reporting.
+1. Property and Listing Management.
+1. Search and Discovery.
+1. Availability and Inventory.
+1. Booking and Reservation Management.
+1. Pricing and Fare Calculation.
+1. Payment Processing.
+1. Driver Management.
+1. Real-Time Location Tracking.
+1. Driver-Rider Matching.
+1. Ride Lifecycle Management.
+1. Notifications.
+1. Reviews and Ratings.
+1. Fraud Detection.
+1. Administration and Reporting.
 
 Use simulated external integrations and payment providers.
 
@@ -173,6 +175,7 @@ Do not blindly apply patterns or principles when they introduce unnecessary comp
 No loose typing is permitted in any service.
 
 ### TypeScript
+
 - `strict: true`.
 - `noImplicitAny: true`.
 - `strictNullChecks: true`.
@@ -189,6 +192,7 @@ No loose typing is permitted in any service.
 - Avoid boolean parameter overloads; prefer explicit options/typed commands where clarity improves.
 
 ### Python
+
 - Explicit function and variable annotations where appropriate.
 - Strict mypy or Pyright configuration.
 - Avoid `Any` and untyped functions unless explicitly justified and documented.
@@ -196,6 +200,7 @@ No loose typing is permitted in any service.
 - Use modern Python typing features.
 
 ### Go
+
 - Explicit types.
 - Explicit error handling.
 - Avoid unnecessary `interface{}` and `any`.
@@ -204,6 +209,7 @@ No loose typing is permitted in any service.
 - Propagate context where appropriate.
 
 ### Java/Kotlin
+
 - Strong domain types.
 - Avoid raw types and unchecked casts.
 - Explicit nullability.
@@ -212,6 +218,7 @@ No loose typing is permitted in any service.
 - Model state transitions and domain invariants explicitly.
 
 ### Rust
+
 - Strong type safety.
 - Avoid unnecessary `unsafe` blocks.
 - Explicit `Result` and `Option` handling.
@@ -283,6 +290,7 @@ retryCount++;
 ```
 
 Comments are appropriate only when explaining:
+
 - Non-obvious architectural decisions.
 - Complex algorithms.
 - Security-sensitive behaviour.
@@ -301,19 +309,19 @@ Do not use comments to compensate for poorly named variables or poorly structure
 Follow these principles:
 
 1. A function should have one clear responsibility.
-2. A module should have a clearly defined purpose.
-3. Prefer simple solutions over clever solutions.
-4. Minimize unnecessary dependencies.
-5. Keep interfaces small.
-6. Make invalid states difficult to represent.
-7. Handle errors explicitly.
-8. Avoid hidden global state.
-9. Prefer composition when it improves clarity.
-10. Avoid abstractions that have no demonstrated value.
-11. Make dependencies and side effects visible.
-12. Optimize only after identifying actual bottlenecks.
-13. Preserve backward compatibility deliberately.
-14. Keep changes small and reviewable.
+1. A module should have a clearly defined purpose.
+1. Prefer simple solutions over clever solutions.
+1. Minimize unnecessary dependencies.
+1. Keep interfaces small.
+1. Make invalid states difficult to represent.
+1. Handle errors explicitly.
+1. Avoid hidden global state.
+1. Prefer composition when it improves clarity.
+1. Avoid abstractions that have no demonstrated value.
+1. Make dependencies and side effects visible.
+1. Optimize only after identifying actual bottlenecks.
+1. Preserve backward compatibility deliberately.
+1. Keep changes small and reviewable.
 
 ## 5.5 Automated Enforcement
 
@@ -354,15 +362,15 @@ The agent must not wait for GitHub Actions or CI/CD infrastructure to enforce en
 ### Mandatory requirements
 
 1. Configure language-specific formatters, linters, static analyzers and strict type checkers.
-2. Configure automated unit testing and the necessary integration testing infrastructure.
-3. Create consistent quality-check commands for every service.
-4. Establish repository-level commands to execute checks across affected services.
-5. Configure Git hooks to execute appropriate quality checks before commits.
-6. Ensure formatting, linting, type checking, static analysis, tests and build validation are automated.
-7. Configure dependency and secret scanning using suitable local tooling where practical.
-8. Pin toolchain and dependency versions appropriately.
-9. Ensure every service documents its development, testing and quality-check commands.
-10. Ensure the AI agent executes the relevant checks after generating or modifying code.
+1. Configure automated unit testing and the necessary integration testing infrastructure.
+1. Create consistent quality-check commands for every service.
+1. Establish repository-level commands to execute checks across affected services.
+1. Configure Git hooks to execute appropriate quality checks before commits.
+1. Ensure formatting, linting, type checking, static analysis, tests and build validation are automated.
+1. Configure dependency and secret scanning using suitable local tooling where practical.
+1. Pin toolchain and dependency versions appropriately.
+1. Ensure every service documents its development, testing and quality-check commands.
+1. Ensure the AI agent executes the relevant checks after generating or modifying code.
 
 ### Enforcement rules
 
@@ -387,6 +395,7 @@ The agent must document the tooling choices, configuration, commands, enforcemen
 All external integrations must use a socket/adapter (port/adapter, hexagonal) boundary.
 
 This applies to:
+
 - Payment providers / gateways (simulated now).
 - Messaging providers (email/SMS/push).
 - Maps/geocoding/routing providers.
@@ -395,6 +404,7 @@ This applies to:
 - Any other third-party API, SDK, or managed product.
 
 ### Rules
+
 - Domain/application code depends only on internal ports (interfaces/contracts owned by the service).
 - Vendor SDKs, HTTP clients for specific providers, and provider-specific payload mapping live only in adapter implementations.
 - Simulators are adapters, not special-case logic scattered through the domain.
@@ -406,12 +416,12 @@ This applies to:
 - Swapping a provider must require only a new adapter + configuration, not domain rewrite.
 - Document every external integration port and available adapters in the service README and relevant docs/ADR.
 
-
 # 6. ARCHITECTURAL LAYERS
 
 Implement and document every layer below. No category may be silently skipped. If a technology is rejected or deferred, document the decision and educational reason in an ADR or architecture note.
 
 ## A. Edge and API Infrastructure
+
 - DNS.
 - CDN.
 - WAF.
@@ -424,6 +434,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - API versioning.
 
 ## B. Application Architecture
+
 - Polyglot microservices.
 - Domain-Driven Design.
 - Bounded contexts.
@@ -437,6 +448,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Contract compatibility.
 
 ## C. Database Architecture
+
 - PostgreSQL.
 - Redis.
 - MongoDB where justified.
@@ -457,6 +469,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Data retention.
 
 ## D. Caching
+
 - Cache-aside.
 - Read-through.
 - Write-through.
@@ -468,6 +481,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Distributed caching.
 
 ## E. Messaging
+
 - Apache Kafka.
 - RabbitMQ.
 - Redis Streams where justified.
@@ -485,6 +499,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Schema evolution.
 
 ## F. Distributed Systems
+
 - CAP.
 - PACELC.
 - Strong consistency.
@@ -501,6 +516,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Backpressure.
 
 ## G. Reliability
+
 - Timeouts.
 - Retries.
 - Circuit breakers.
@@ -515,6 +531,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Multi-region architecture.
 
 ## H. Security
+
 - Authentication.
 - Authorization.
 - OAuth 2.0.
@@ -532,6 +549,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Supply-chain security.
 
 ## I. Real-Time Architecture
+
 - WebSockets.
 - SSE.
 - Location tracking.
@@ -544,6 +562,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Backpressure.
 
 ## J. Observability
+
 - OpenTelemetry.
 - Prometheus.
 - Grafana.
@@ -561,6 +580,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Alerting.
 
 ## K. Infrastructure and Cloud
+
 - AWS.
 - VPC.
 - Subnets.
@@ -586,6 +606,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Multi-region architecture.
 
 ## L. Containerization and Orchestration
+
 - Docker.
 - Dockerfiles.
 - Multi-stage builds.
@@ -606,6 +627,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Service mesh evaluation.
 
 ## M. CI/CD and Platform Engineering
+
 - GitHub Actions.
 - Automated testing.
 - Build pipelines.
@@ -621,6 +643,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Environment promotion.
 
 ## N. Testing
+
 - Unit.
 - Integration.
 - Contract.
@@ -634,6 +657,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Performance regression.
 
 ## O. Performance Engineering
+
 - Event loop.
 - Concurrency.
 - Threading.
@@ -649,6 +673,7 @@ Implement and document every layer below. No category may be silently skipped. I
 - Profiling.
 
 ## P. Cost Engineering
+
 - Compute costs.
 - Storage costs.
 - Network egress.
@@ -769,15 +794,16 @@ Break the complete project into:
 Every task must explain:
 
 1. What needs to be done.
-2. Why it is required.
-3. What it depends on.
-4. What the expected result is.
-5. How completion is verified.
-6. What I am expected to learn.
+1. Why it is required.
+1. What it depends on.
+1. What the expected result is.
+1. How completion is verified.
+1. What I am expected to learn.
 
 Use Markdown checkboxes.
 
 Statuses:
+
 - Not Started.
 - In Progress.
 - Blocked.
@@ -788,6 +814,7 @@ Statuses:
 Never mark a task complete simply because code has been generated.
 
 A task may be marked complete only when:
+
 - Implementation is done (if applicable).
 - Tests/checks pass (if applicable).
 - Verification steps were executed.
@@ -806,6 +833,7 @@ A task may be marked complete only when:
 Maintain ADRs for meaningful architectural decisions.
 
 ADRs must capture:
+
 - Context/problem.
 - Decision.
 - Alternatives considered.
@@ -814,6 +842,7 @@ ADRs must capture:
 - Approval status.
 
 Required documentation set (canonical):
+
 - `README.md`
 - `docs/ROADMAP.md`
 - `docs/TODO.md`
@@ -839,22 +868,23 @@ Required documentation set (canonical):
 For every component or technology:
 
 1. Explain the problem.
-2. Explain the internal working.
-3. Explain why it is required.
-4. Explain alternatives.
-5. Explain trade-offs.
-6. Explain interactions with other components.
-7. Show architecture diagrams.
-8. Implement it.
-9. Explain the implementation.
-10. Execute it.
-11. Test it.
-12. Demonstrate failure scenarios.
-13. Inspect logs, metrics and traces.
-14. Document it.
-15. Update TODO.md.
+1. Explain the internal working.
+1. Explain why it is required.
+1. Explain alternatives.
+1. Explain trade-offs.
+1. Explain interactions with other components.
+1. Show architecture diagrams.
+1. Implement it.
+1. Explain the implementation.
+1. Execute it.
+1. Test it.
+1. Demonstrate failure scenarios.
+1. Inspect logs, metrics and traces.
+1. Document it.
+1. Update TODO.md.
 
 Additional rules:
+
 - Do not dump thousands of lines of code without explanation.
 - Work in small, reviewable increments.
 - Explain the "why" before the "how".
@@ -935,6 +965,7 @@ Include controlled experiments for:
 - Availability-zone failures.
 
 Also include (as applicable):
+
 - Stop PostgreSQL.
 - Make Redis unavailable.
 - Stop a Kafka consumer.
@@ -1060,25 +1091,25 @@ Do not begin implementing services.
 First:
 
 1. Analyze this complete constitution.
-2. Design the target system architecture.
-3. Define bounded contexts and service boundaries.
-4. Use the exact initial programming-language mapping.
-5. Prepare the technology selection matrix.
-6. Prepare the service dependency matrix.
-7. Define service communication patterns.
-8. Define database ownership.
-9. Design the infrastructure architecture.
-10. Design the networking architecture.
-11. Identify security boundaries.
-12. Design observability architecture.
-13. Prepare the complete phase-wise learning roadmap.
-14. Create the canonical repository structure.
-15. Create `docs/TODO.md` with detailed tasks, subtasks, dependencies and acceptance criteria.
-16. Create the initial Mermaid architecture diagrams.
-17. Create initial ADRs.
-18. Identify architectural risks.
-19. Identify local development resource requirements.
-20. Estimate cloud infrastructure costs at a high level.
+1. Design the target system architecture.
+1. Define bounded contexts and service boundaries.
+1. Use the exact initial programming-language mapping.
+1. Prepare the technology selection matrix.
+1. Prepare the service dependency matrix.
+1. Define service communication patterns.
+1. Define database ownership.
+1. Design the infrastructure architecture.
+1. Design the networking architecture.
+1. Identify security boundaries.
+1. Design observability architecture.
+1. Prepare the complete phase-wise learning roadmap.
+1. Create the canonical repository structure.
+1. Create `docs/TODO.md` with detailed tasks, subtasks, dependencies and acceptance criteria.
+1. Create the initial Mermaid architecture diagrams.
+1. Create initial ADRs.
+1. Identify architectural risks.
+1. Identify local development resource requirements.
+1. Estimate cloud infrastructure costs at a high level.
 
 Present the architecture for my review.
 
@@ -1089,18 +1120,18 @@ Wait for my explicit approval before implementing anything.
 When I request an amendment:
 
 1. Inspect existing master instructions and project documentation.
-2. Identify what was omitted/compressed/conflicting.
-3. Restore missing details.
-4. Incorporate the amendment without weakening existing requirements.
-5. Preserve the exact polyglot mapping, canonical structure, and mandatory protocols unless I explicitly approve a change.
-6. Consolidate into the authoritative master document.
-7. Update affected docs (`TODO.md`, ADRs, roadmap, diagrams) as needed.
-8. Present a summary of restored/added/changed items.
-9. Wait for approval.
+1. Identify what was omitted/compressed/conflicting.
+1. Restore missing details.
+1. Incorporate the amendment without weakening existing requirements.
+1. Preserve the exact polyglot mapping, canonical structure, and mandatory protocols unless I explicitly approve a change.
+1. Consolidate into the authoritative master document.
+1. Update affected docs (`TODO.md`, ADRs, roadmap, diagrams) as needed.
+1. Present a summary of restored/added/changed items.
+1. Wait for approval.
 
 Do not optimize this master constitution for brevity. Optimize it for completeness, precision, enforceability, and long-term engineering quality.
 
----
+______________________________________________________________________
 
 # THE ULTIMATE OBJECTIVE
 

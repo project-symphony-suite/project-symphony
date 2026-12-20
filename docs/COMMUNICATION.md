@@ -43,7 +43,9 @@
 ## 4. Event Design
 
 ### Event envelope (standard)
+
 All events include:
+
 - `event_id` (UUID/ULID)
 - `event_type` (e.g., `booking.confirmed`)
 - `event_version`
@@ -72,6 +74,7 @@ All events include:
 | `driver.location.updated` (optional) | Location | Analytics (sampled) | High volume; sample/aggregate only |
 
 ### Event rules
+
 - Events are immutable facts.
 - Schemas evolve compatibly (additive fields preferred).
 - Breaking schema changes require new event version/type.

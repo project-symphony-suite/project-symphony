@@ -10,25 +10,28 @@
 ## 2. Trust Boundaries
 
 1. **Public Internet -> Edge (CDN/WAF/LB):** untrusted.
-2. **Edge -> API Gateway:** controlled ingress; only gateway exposed publicly.
-3. **Gateway -> Internal Services:** private network; authenticated/authorized calls.
-4. **Service -> Data Stores/Brokers:** private network; per-service credentials.
-5. **CI/CD -> Cloud/K8s:** privileged; OIDC/least-privilege IAM.
-6. **Admin/Ops access:** restricted, audited, MFA required (cloud accounts).
+1. **Edge -> API Gateway:** controlled ingress; only gateway exposed publicly.
+1. **Gateway -> Internal Services:** private network; authenticated/authorized calls.
+1. **Service -> Data Stores/Brokers:** private network; per-service credentials.
+1. **CI/CD -> Cloud/K8s:** privileged; OIDC/least-privilege IAM.
+1. **Admin/Ops access:** restricted, audited, MFA required (cloud accounts).
 
 ## 3. Identity and Access
 
 ### External authentication
+
 - Identity Service issues JWT access tokens (short-lived) and refresh tokens (rotated).
 - OAuth2/OIDC-style flows modeled; external IdP optional later.
 - Gateway validates JWT signature/claims (iss, aud, exp, nbf, sub).
 
 ### Authorization
+
 - **RBAC** for coarse roles: `guest`, `host`, `driver`, `admin`, `support`.
 - **ABAC** for resource-level checks (e.g., booking owner, host owns listing, driver owns ride).
 - Service-side authorization is mandatory even if gateway checks.
 
 ### Service-to-service auth
+
 - Local/dev: network isolation + service tokens/mTLS optional.
 - Kubernetes/cloud: mTLS via mesh or service identity + JWT/service accounts (phased).
 - DB/broker credentials are per-service and least-privilege.

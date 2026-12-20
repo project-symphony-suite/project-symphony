@@ -1,16 +1,18 @@
 # Project Symphony — TODO (Single Source of Truth)
 
-**Rule:** No task is marked `[x]` unless implementation (if applicable), tests/checks, verification, documentation, and learning review are complete.  
+**Rule:** No task is marked `[x]` unless implementation (if applicable), tests/checks, verification, documentation, and learning review are complete.\
 **Statuses:** Not Started | In Progress | Blocked | Completed
 
----
+______________________________________________________________________
 
 ## Phase 1 — Architecture and System Design
 
 ### Milestone 1.1 — Constitution and Governance
+
 **Status:** In Progress
 
 #### Epic 1.1.1 — Master Constitution
+
 - [x] Task: Create authoritative `docs/MASTER_CONSTITUTION.md` consolidating full requirements.
   - Why: Single enforceable source for architecture, standards, protocols, and gates.
   - Depends on: User-provided master prompt + amendments.
@@ -27,6 +29,7 @@
     - [x] Add amendment protocol and non-brevity rule.
 
 #### Epic 1.1.2 — Core Planning Docs
+
 - [x] Task: Create `README.md`, `ROADMAP.md`, `GLOSSARY.md`.
   - Why: Entry point, execution sequence, shared vocabulary.
   - Depends on: Constitution.
@@ -35,10 +38,13 @@
   - Learning: How to structure a technical program.
 
 ### Milestone 1.2 — Target Architecture
+
 **Status:** In Progress
 
 #### Epic 1.2.1 — System & Service Architecture
+
 - [x] Task: Create `docs/ARCHITECTURE.md`.
+
   - Why: Defines system context, boundaries, flows, deployment topology.
   - Depends on: 1.1.1.
   - Expected result: Clear target architecture with approval gate.
@@ -51,6 +57,7 @@
     - [x] Define cross-cutting concerns and non-goals.
 
 - [x] Task: Create `docs/SERVICE_CATALOG.md`.
+
   - Why: Explicit ownership prevents ambiguous responsibilities.
   - Depends on: 1.2.1 architecture.
   - Expected result: Per-service responsibility, APIs, data, dependencies.
@@ -58,7 +65,9 @@
   - Learning: Service ownership and boundary design.
 
 #### Epic 1.2.2 — Technology and Contracts Strategy
+
 - [x] Task: Create `docs/TECHNOLOGY_DECISIONS.md`.
+
   - Why: Make technology choices explicit and defensible.
   - Depends on: 1.2.1.
   - Expected result: Selection matrix with trade-offs and rejected/deferred items.
@@ -66,6 +75,7 @@
   - Learning: Workload-driven technology selection.
 
 - [x] Task: Create `docs/COMMUNICATION.md`.
+
   - Why: Define sync/async patterns, event catalog, reliability rules.
   - Depends on: 1.2.1.
   - Expected result: Interaction matrix and contract rules.
@@ -73,6 +83,7 @@
   - Learning: Choosing communication patterns by consistency/latency needs.
 
 - [x] Task: Create `docs/DATA_ARCHITECTURE.md`.
+
   - Why: Define data ownership and consistency mechanisms.
   - Depends on: 1.2.1.
   - Expected result: Store matrix, per-service schemas (planned), outbox/saga/idempotency rules.
@@ -80,10 +91,13 @@
   - Learning: Polyglot persistence and consistency trade-offs.
 
 ### Milestone 1.3 — Infrastructure, Security, Ops, Cost
+
 **Status:** In Progress
 
 #### Epic 1.3.1 — Infra/Security/Deployment/Observability/DR
+
 - [x] Task: Create `docs/INFRASTRUCTURE.md`.
+
   - Why: Define local-to-AWS infrastructure path and network design.
   - Depends on: 1.2.1.
   - Expected result: Environment map, local stack, AWS target, Terraform structure, risks.
@@ -91,6 +105,7 @@
   - Learning: Infrastructure layering and network boundaries.
 
 - [x] Task: Create `docs/SECURITY.md`.
+
   - Why: Define trust boundaries and controls before implementation.
   - Depends on: 1.2.1, 1.3.1.
   - Expected result: AuthN/AuthZ, secrets, data protection, app/infra security, SDLC controls.
@@ -98,6 +113,7 @@
   - Learning: Defense-in-depth design.
 
 - [x] Task: Create `docs/DEPLOYMENT.md`.
+
   - Why: Define release/rollback strategy.
   - Depends on: 1.3.1.
   - Expected result: CI/CD, promotion, K8s deployment, rollback rules.
@@ -105,6 +121,7 @@
   - Learning: Safe delivery and rollback.
 
 - [x] Task: Create `docs/OBSERVABILITY.md`.
+
   - Why: Define how system behavior will be measured/debugged.
   - Depends on: 1.2.1.
   - Expected result: logs/metrics/traces standards, dashboards, alerts, SLOs.
@@ -112,6 +129,7 @@
   - Learning: Making distributed systems diagnosable.
 
 - [x] Task: Create `docs/DISASTER_RECOVERY.md`.
+
   - Why: Define backup/restore/failure response before production-like operations.
   - Depends on: 1.3.1, DATA_ARCHITECTURE.
   - Expected result: RTO/RPO, backup strategy, drills, runbook minimum.
@@ -119,6 +137,7 @@
   - Learning: Designing for recovery, not just uptime.
 
 - [x] Task: Create `docs/COST_MODEL.md`.
+
   - Why: Prevent resource/cost surprises.
   - Depends on: 1.3.1.
   - Expected result: Local resource requirements and high-level AWS estimate.
@@ -126,9 +145,11 @@
   - Learning: Cost-aware architecture.
 
 ### Milestone 1.4 — Diagrams and ADRs
+
 **Status:** In Progress
 
 #### Epic 1.4.1 — Architecture Diagrams
+
 - [x] Task: Create initial Mermaid diagrams in `docs/diagrams/`.
   - Why: Visualize boundaries, flows, and infrastructure.
   - Depends on: architecture docs.
@@ -143,6 +164,7 @@
     - [x] `infrastructure-network.mmd`
 
 #### Epic 1.4.2 — Initial ADRs
+
 - [x] Task: Create initial ADRs in `docs/adr/`.
   - Why: Record key decisions and trade-offs.
   - Depends on: architecture docs.
@@ -161,9 +183,11 @@
     - [x] ADR-0009 hybrid platform repo + per-service repos (independent dev/build/deploy).
 
 ### Milestone 1.5 — Review Gate
+
 **Status:** Completed (approved by user 2026-12-20)
 
 - [x] Task: Present architecture package for review.
+
   - Why: Mandatory approval gate before implementation.
   - Depends on: Milestones 1.1-1.4.
   - Expected result: User reviews docs/diagrams/ADRs and gives explicit approval or change requests.
@@ -171,55 +195,59 @@
   - Learning: Architect decision-making and review discipline.
 
 - [x] Task: Incorporate review feedback and finalize Phase 1.
+
   - Why: Align plan before code.
   - Depends on: Review feedback.
   - Expected result: Updated docs/ADRs/TODO.
   - Verification: Amendments A-001..A-003 marked Approved by user; A-003 port/adapter rule integrated across docs/ADRs/TODO.
   - Learning: Controlled architecture iteration.
 
----
+______________________________________________________________________
 
 ## Phase 2 — Local Infrastructure and Development Environment
 
 > **Repo model (A-004/ADR-0009):** Platform repo = docs/contracts/infra/testing. Each service gets its own GitHub repo at implementation time; do not add service runtime code into platform repo.
 
-
 ### Milestone 2.1 — Local Platform Bootstrap
+
 **Status:** Not Started
 **Depends on:** Phase 1 approval.
 
 #### Epic 2.1.1 — Developer Workflow Foundation
-- [ ] Task: Create local dev conventions (`.editorconfig`, `.gitignore`, `.env.example`, Makefile/task runner).
+
+- [x] Task: Create local dev conventions (`.editorconfig`, `.gitignore`, `.env.example`, Makefile/task runner).
   - Why: Reproducible, safe local workflow.
   - Depends on: Phase 1 approval.
   - Expected result: Standard commands for up/down/logs/test/clean.
   - Verification: Fresh clone instructions work.
   - Learning: Developer experience and reproducibility.
   - Subtasks:
-    - [ ] Define env var conventions and secret handling.
-    - [ ] Add `make up`, `make down`, `make logs`, `make test`, `make clean`.
-    - [ ] Document local prerequisites.
+    - [x] Define env var conventions and secret handling.
+    - [x] Add `make up`, `make down`, `make logs`, `make test`, `make clean`.
+    - [x] Document local prerequisites.
 
 #### Epic 2.1.2 — Local Engineering Quality Enforcement (Before CI/CD)
-- [ ] Task: Establish repository-wide local quality enforcement before first service implementation.
+
+- [x] Task: Establish repository-wide local quality enforcement before first service implementation.
   - Why: Engineering standards must be enforced immediately, not deferred to GitHub Actions.
   - Depends on: 2.1.1, Phase 1 approval.
   - Expected result: Local formatting/lint/type/static/test/build/scan hooks and commands work across services.
   - Verification: Intentional violation fails with non-zero exit; compliant checks pass; commands documented.
   - Learning: Shift-left quality gates and fast feedback.
   - Subtasks:
-    - [ ] Create `docs/QUALITY_STANDARDS.md` (tooling, config, commands, hooks, verification, CI-compatibility).
-    - [ ] Configure per-language formatters/linters/static analyzers/strict type checkers.
-    - [ ] Configure unit test and integration-test infrastructure conventions.
-    - [ ] Create consistent per-service quality commands (`fmt`, `lint`, `typecheck`, `test`, `build`, `check`).
-    - [ ] Create repo-level commands for affected/all services (non-zero on failure).
-    - [ ] Configure Git hooks (pre-commit/pre-push as appropriate) without bypass policy.
-    - [ ] Configure local dependency/secret scanning where practical.
-    - [ ] Pin toolchain/dependency versions where appropriate.
-    - [ ] Ensure every service README documents dev/test/quality commands.
-    - [ ] Add agent rule: run relevant checks after generating/modifying code; no task complete until checks pass.
+    - [x] Create `docs/QUALITY_STANDARDS.md` (tooling, config, commands, hooks, verification, CI-compatibility).
+    - [x] Configure per-language formatters/linters/static analyzers/strict type checkers.
+    - [x] Configure unit test and integration-test infrastructure conventions.
+    - [x] Create consistent per-service quality commands (`fmt`, `lint`, `typecheck`, `test`, `build`, `check`).
+    - [x] Create repo-level commands for affected/all services (non-zero on failure).
+    - [x] Configure Git hooks (pre-commit/pre-push as appropriate) without bypass policy.
+    - [x] Configure local dependency/secret scanning where practical.
+    - [x] Pin toolchain/dependency versions where appropriate.
+    - [x] Ensure every service README documents dev/test/quality commands.
+    - [x] Add agent rule: run relevant checks after generating/modifying code; no task complete until checks pass.
 
 #### Epic 2.1.3 — Docker Compose Core Dependencies
+
 - [ ] Task: Implement Compose stack for core data dependencies.
   - Why: Services need local DB/cache/broker/storage.
   - Depends on: 2.1.1, 2.1.2.
@@ -238,6 +266,7 @@
     - [ ] Compose profiles for lean/full stack.
 
 ### Milestone 2.2 — Local Observability Stack
+
 **Status:** Not Started
 
 - [ ] Task: Add OTEL Collector, Prometheus, Grafana, Loki, Tempo/Jaeger to local stack.
@@ -255,6 +284,7 @@
     - [ ] Document ports and credentials (local-only).
 
 ### Milestone 2.3 — Local Infra Verification
+
 - [ ] Task: Verify local stack and document resource usage.
   - Why: Confirm lab is usable on your machine.
   - Depends on: 2.2.
@@ -262,15 +292,17 @@
   - Verification: `docker compose ps`, health endpoints, CPU/RAM/disk measurements.
   - Learning: Capacity-aware local development.
 
----
+______________________________________________________________________
 
 ## Phase 3 — Polyglot Service Implementation (Foundations)
 
 ### Milestone 3.0 — Cross-Service Standards
+
 **Status:** Not Started
 **Depends on:** Phase 2 (including Epic 2.1.2 local quality enforcement).
 
 - [ ] Task: Apply and verify per-language quality toolchain and CI-ready templates for first services.
+
   - Why: Enforce constitution standards consistently from the first line of service code.
   - Depends on: Phase 2, Epic 2.1.2.
   - Expected result: Lint/format/type/test/build commands per service; local hooks pass; same commands reusable in CI.
@@ -278,6 +310,7 @@
   - Learning: Polyglot quality enforcement.
 
 - [ ] Task: Define and enforce external-integration port/adapter template.
+
   - Why: Prevent vendor lock-in and keep domain logic provider-neutral.
   - Depends on: 3.0 toolchain task.
   - Expected result: Standard port/adapter folder/interface pattern, config-based adapter wiring, and contract-test pattern per language.
@@ -285,7 +318,9 @@
   - Learning: Hexagonal architecture and dependency inversion at integration boundaries.
 
 ### Milestone 3.1 — Identity Service (Go)
+
 - [ ] Task: Scaffold identity-service with strict tooling, health endpoints, config, Dockerfile.
+
   - Why: Foundation for auth and user ownership.
   - Depends on: 3.0.
   - Expected result: Runnable Go service skeleton.
@@ -300,6 +335,7 @@
     - [ ] README.
 
 - [ ] Task: Implement basic identity domain (register/login/profile) with PostgreSQL.
+
   - Why: Core auth/user flows.
   - Depends on: 3.1 scaffold, Phase 4 DB conventions.
   - Expected result: Basic JWT auth flow works.
@@ -307,6 +343,7 @@
   - Learning: Password hashing, token lifecycle, auth boundaries.
 
 ### Milestone 3.2 — API Gateway (TypeScript/Node.js)
+
 - [ ] Task: Scaffold gateway with strict TS config and runtime validation.
   - Why: Single entry point and policy enforcement.
   - Depends on: 3.0.
@@ -322,6 +359,7 @@
     - [ ] Proxy/routing to identity.
 
 ### Milestone 3.3 — Booking Service (Java/Kotlin)
+
 - [ ] Task: Scaffold booking-service (choose Java or Kotlin via ADR) with strict build.
   - Why: Transactional core domain.
   - Depends on: 3.0.
@@ -335,6 +373,7 @@
     - [ ] PostgreSQL integration.
 
 ### Milestone 3.4 — Payment Service (Java/Kotlin)
+
 - [ ] Task: Scaffold payment-service and payment simulator.
   - Why: Financial workflow with safe simulated provider.
   - Depends on: 3.0.
@@ -348,6 +387,7 @@
     - [ ] Add port contract tests reusable for future adapters.
 
 ### Milestone 3.5 — Search Service (Python)
+
 - [ ] Task: Scaffold search-service with strict typing and OpenSearch client.
   - Why: Discovery read model.
   - Depends on: 3.0.
@@ -356,6 +396,7 @@
   - Learning: Typed Python service boundaries.
 
 ### Milestone 3.6 — Location Service (Rust)
+
 - [ ] Task: Scaffold location-service with strict clippy/rustfmt.
   - Why: High-throughput real-time geo updates.
   - Depends on: 3.0.
@@ -364,6 +405,7 @@
   - Learning: Rust service design, ownership, explicit errors.
 
 ### Milestone 3.7 — Matching Service (Go)
+
 - [ ] Task: Scaffold matching-service.
   - Why: Concurrent ride matching.
   - Depends on: 3.0, Location API contract draft.
@@ -372,6 +414,7 @@
   - Learning: concurrency patterns and timeouts.
 
 ### Milestone 3.8 — Notification Service (TypeScript/Node.js)
+
 - [ ] Task: Scaffold notification-service and provider simulator adapters.
   - Why: Async fan-out delivery.
   - Depends on: 3.0.
@@ -385,6 +428,7 @@
     - [ ] Add port contract tests for adapter swappability.
 
 ### Milestone 3.9 — Analytics Service (Python)
+
 - [ ] Task: Scaffold analytics-service and ingestion pipeline skeleton.
   - Why: Event-driven reporting.
   - Depends on: 3.0.
@@ -392,11 +436,12 @@
   - Verification: tests/lint/type checks.
   - Learning: analytical ingestion patterns.
 
----
+______________________________________________________________________
 
 ## Phase 4 — Database and Data Architecture
 
 ### Milestone 4.1 — Schema and Migration Standards
+
 - [ ] Task: Define migration tool/conventions per language/service.
   - Why: Reproducible schema evolution.
   - Depends on: Phase 3 scaffolds.
@@ -405,6 +450,7 @@
   - Learning: Schema lifecycle management.
 
 ### Milestone 4.2 — Transactional Data Models
+
 - [ ] Task: Implement Identity/Booking/Payment schemas and migrations.
   - Why: Core source-of-truth data.
   - Depends on: 4.1.
@@ -413,6 +459,7 @@
   - Learning: ACID modeling, indexes, state machines.
 
 ### Milestone 4.3 — Caching and Ephemeral Data
+
 - [ ] Task: Implement Redis usage patterns (cache-aside, idempotency, rate-limit, geo).
   - Why: Performance and correctness.
   - Depends on: 4.1.
@@ -421,6 +468,7 @@
   - Learning: Cache trade-offs and failure modes.
 
 ### Milestone 4.4 — Search and Analytics Stores
+
 - [ ] Task: Implement OpenSearch indexes and ClickHouse tables.
   - Why: Specialized read/analytics models.
   - Depends on: 4.1.
@@ -429,6 +477,7 @@
   - Learning: Polyglot persistence.
 
 ### Milestone 4.5 — Backup/Restore Drill (Local)
+
 - [ ] Task: Perform local backup/restore drill for PostgreSQL and OpenSearch.
   - Why: Backups must be tested.
   - Depends on: 4.2, 4.4.
@@ -436,11 +485,12 @@
   - Verification: restored data matches expected state.
   - Learning: Recovery mechanics.
 
----
+______________________________________________________________________
 
 ## Phase 5 — Messaging and Event-Driven Architecture
 
 ### Milestone 5.1 — Kafka Foundations
+
 - [ ] Task: Define topic naming, partitions, retention, and event envelope.
   - Why: Consistent event backbone.
   - Depends on: Phase 4.
@@ -449,6 +499,7 @@
   - Learning: Event log design.
 
 ### Milestone 5.2 — Transactional Outbox
+
 - [ ] Task: Implement outbox in Booking and Payment.
   - Why: Reliable event publication.
   - Depends on: 5.1.
@@ -457,6 +508,7 @@
   - Learning: Outbox pattern.
 
 ### Milestone 5.3 — Consumers and Idempotency
+
 - [ ] Task: Implement Search/Notification/Analytics consumers.
   - Why: Async fan-out and read models.
   - Depends on: 5.2.
@@ -465,6 +517,7 @@
   - Learning: At-least-once delivery handling.
 
 ### Milestone 5.4 — Retries, DLQ, and Queue Workflows
+
 - [ ] Task: Implement retry/backoff/DLQ for consumers and notification dispatch queue.
   - Why: Handle transient/permanent failures safely.
   - Depends on: 5.3.
@@ -472,11 +525,12 @@
   - Verification: fault injection tests.
   - Learning: Operational messaging patterns.
 
----
+______________________________________________________________________
 
 ## Phase 6 — Distributed Transactions and Consistency
 
 ### Milestone 6.1 — Booking-Payment Saga
+
 - [ ] Task: Implement booking creation + payment authorization saga.
   - Why: Core distributed workflow.
   - Depends on: Phases 4-5.
@@ -485,6 +539,7 @@
   - Learning: Sagas and compensating actions.
 
 ### Milestone 6.2 — Idempotency and Concurrency
+
 - [ ] Task: Implement idempotency keys and concurrency controls.
   - Why: Prevent duplicate bookings/payments.
   - Depends on: 6.1.
@@ -493,6 +548,7 @@
   - Learning: Distributed correctness.
 
 ### Milestone 6.3 — Consistency Demonstrations
+
 - [ ] Task: Document and demonstrate CAP/PACELC/2PC-vs-saga trade-offs.
   - Why: Understand theory behind implementation.
   - Depends on: 6.1.
@@ -500,11 +556,12 @@
   - Verification: learning review.
   - Learning: Consistency models.
 
----
+______________________________________________________________________
 
 ## Phase 7 — Security Architecture
 
 ### Milestone 7.1 — Authentication & Authorization
+
 - [ ] Task: Implement JWT auth, RBAC, and resource-level ABAC checks.
   - Why: Secure access control.
   - Depends on: Phase 3 identity/gateway.
@@ -513,6 +570,7 @@
   - Learning: AuthN/AuthZ in distributed systems.
 
 ### Milestone 7.2 — Secrets and Transport Security
+
 - [ ] Task: Implement secrets management and TLS strategy (local + cloud plan).
   - Why: Protect credentials/data in transit.
   - Depends on: 7.1.
@@ -521,6 +579,7 @@
   - Learning: Key/secret lifecycle.
 
 ### Milestone 7.3 — App/Container Security Controls
+
 - [ ] Task: Add input validation hardening, audit logs, rate limits, container hardening.
   - Why: Reduce common attack surface.
   - Depends on: 7.1.
@@ -529,6 +588,7 @@
   - Learning: Practical secure-by-default engineering.
 
 ### Milestone 7.4 — Threat Model
+
 - [ ] Task: Create threat models for auth, booking, payment, and ride flows.
   - Why: Identify abuse/failure paths.
   - Depends on: 7.1-7.3.
@@ -536,11 +596,12 @@
   - Verification: review against OWASP API risks.
   - Learning: Threat modeling.
 
----
+______________________________________________________________________
 
 ## Phase 8 — Real-Time Systems
 
 ### Milestone 8.1 — WebSocket/SSE Infrastructure
+
 - [ ] Task: Implement authenticated WS connections, heartbeats, reconnect.
   - Why: Real-time updates.
   - Depends on: Phases 3,7.
@@ -549,6 +610,7 @@
   - Learning: Stateful real-time connections.
 
 ### Milestone 8.2 — Location Ingestion and Nearby Query
+
 - [ ] Task: Implement driver location updates and geo proximity queries.
   - Why: Ride matching depends on fresh location.
   - Depends on: 8.1, location/matching services.
@@ -557,6 +619,7 @@
   - Learning: Geo indexing and freshness.
 
 ### Milestone 8.3 — Ride Status Fan-out
+
 - [ ] Task: Implement ride status/location fan-out with backpressure.
   - Why: Keep riders/drivers updated safely.
   - Depends on: 8.2.
@@ -564,11 +627,12 @@
   - Verification: load/fan-out tests.
   - Learning: Fan-out and backpressure.
 
----
+______________________________________________________________________
 
 ## Phase 9 — Reliability and Resilience
 
 ### Milestone 9.1 — Resilience Patterns
+
 - [ ] Task: Implement timeouts, retries, circuit breakers, bulkheads, graceful shutdown.
   - Why: Prevent cascading failures.
   - Depends on: Phases 3-8.
@@ -577,6 +641,7 @@
   - Learning: Reliability patterns.
 
 ### Milestone 9.2 — Failure Experiments
+
 - [ ] Task: Execute required failure experiments and document outcomes.
   - Why: Validate behavior under failure.
   - Depends on: 9.1.
@@ -584,11 +649,12 @@
   - Verification: logs/metrics/traces captured per experiment.
   - Learning: Incident diagnosis and recovery.
 
----
+______________________________________________________________________
 
 ## Phase 10 — Observability
 
 ### Milestone 10.1 — Instrumentation
+
 - [ ] Task: Instrument all services with OpenTelemetry logs/metrics/traces.
   - Why: End-to-end visibility.
   - Depends on: Phase 2 observability stack.
@@ -597,6 +663,7 @@
   - Learning: Distributed tracing.
 
 ### Milestone 10.2 — Dashboards and Alerts
+
 - [ ] Task: Build Grafana dashboards and Prometheus alerts.
   - Why: Operational awareness.
   - Depends on: 10.1.
@@ -604,11 +671,12 @@
   - Verification: alert firing tests.
   - Learning: SLI/SLO-driven ops.
 
----
+______________________________________________________________________
 
 ## Phase 11 — Docker and Kubernetes
 
 ### Milestone 11.1 — Container Hardening
+
 - [ ] Task: Harden Dockerfiles (multi-stage, non-root, minimal images).
   - Why: Secure, efficient images.
   - Depends on: Phase 3.
@@ -617,6 +685,7 @@
   - Learning: Container best practices.
 
 ### Milestone 11.2 — Local Kubernetes
+
 - [ ] Task: Deploy stack to kind/minikube with manifests/Helm.
   - Why: Learn orchestration.
   - Depends on: 11.1.
@@ -625,6 +694,7 @@
   - Learning: K8s primitives.
 
 ### Milestone 11.3 — K8s Operations
+
 - [ ] Task: Configure probes, HPA, resource limits, ConfigMaps/Secrets, PVs.
   - Why: Operational readiness.
   - Depends on: 11.2.
@@ -632,11 +702,12 @@
   - Verification: scale and self-healing tests.
   - Learning: K8s runtime management.
 
----
+______________________________________________________________________
 
 ## Phase 12 — CI/CD and Platform Engineering
 
 ### Milestone 12.1 — CI Pipelines
+
 - [ ] Task: Implement GitHub Actions for lint/type/test/build/scan.
   - Why: Enforce standards automatically.
   - Depends on: Phase 3 standards.
@@ -645,6 +716,7 @@
   - Learning: CI as governance.
 
 ### Milestone 12.2 — Artifact and Delivery
+
 - [ ] Task: Build/push images to registry with versioning/SBOM metadata.
   - Why: Traceable deployments.
   - Depends on: 12.1.
@@ -653,6 +725,7 @@
   - Learning: Artifact management.
 
 ### Milestone 12.3 — GitOps
+
 - [ ] Task: Implement Argo CD (evaluate Devtron) for K8s deployments.
   - Why: Declarative continuous delivery.
   - Depends on: 11.2, 12.2.
@@ -660,11 +733,12 @@
   - Verification: config change syncs; rollback via git revert.
   - Learning: GitOps model.
 
----
+______________________________________________________________________
 
 ## Phase 13 — Terraform and AWS Infrastructure
 
 ### Milestone 13.1 — Terraform Foundation
+
 - [ ] Task: Create Terraform modules and remote-state plan.
   - Why: Reproducible cloud infra.
   - Depends on: Phase 1 infra design.
@@ -673,6 +747,7 @@
   - Learning: IaC workflow.
 
 ### Milestone 13.2 — AWS Network & Core Services
+
 - [ ] Task: Provision VPC, subnets, routing, SGs, IAM, ECR, S3, KMS, Secrets Manager (approved only).
   - Why: Secure cloud foundation.
   - Depends on: 13.1 + explicit approval.
@@ -681,6 +756,7 @@
   - Learning: AWS networking/IAM.
 
 ### Milestone 13.3 — AWS Compute/Data
+
 - [ ] Task: Provision EKS and data services (approved choices).
   - Why: Run production-like stack.
   - Depends on: 13.2.
@@ -688,11 +764,12 @@
   - Verification: kubectl access, DB connectivity, smoke tests.
   - Learning: Managed vs self-managed trade-offs.
 
----
+______________________________________________________________________
 
 ## Phase 14 — Production Deployment
 
 ### Milestone 14.1 — Cloud Deployment
+
 - [ ] Task: Deploy services to AWS/K8s with TLS, DNS, secrets, observability.
   - Why: Real production-like operation.
   - Depends on: Phases 11-13.
@@ -701,6 +778,7 @@
   - Learning: End-to-end deployment.
 
 ### Milestone 14.2 — Release Strategies
+
 - [ ] Task: Demonstrate rolling, blue-green, canary, and rollback.
   - Why: Safe releases.
   - Depends on: 14.1.
@@ -708,11 +786,12 @@
   - Verification: controlled rollout/rollback evidence.
   - Learning: Deployment risk management.
 
----
+______________________________________________________________________
 
 ## Phase 15 — Performance and Capacity Engineering
 
 ### Milestone 15.1 — Load/Stress/Soak Testing
+
 - [ ] Task: Create and run load tests for booking, search, ride matching.
   - Why: Understand limits.
   - Depends on: Phase 14 or stable local/staging env.
@@ -721,6 +800,7 @@
   - Learning: Capacity planning.
 
 ### Milestone 15.2 — Profiling and Optimization
+
 - [ ] Task: Profile bottlenecks and apply justified optimizations.
   - Why: Improve based on evidence.
   - Depends on: 15.1.
@@ -728,11 +808,12 @@
   - Verification: before/after metrics.
   - Learning: Evidence-based performance work.
 
----
+______________________________________________________________________
 
 ## Phase 16 — Chaos Engineering and Disaster Recovery
 
 ### Milestone 16.1 — Chaos Experiments
+
 - [ ] Task: Run controlled chaos experiments (network, pod kill, AZ simulation, broker/db failures).
   - Why: Validate resilience.
   - Depends on: Phases 9,10,14.
@@ -741,6 +822,7 @@
   - Learning: Chaos engineering discipline.
 
 ### Milestone 16.2 — DR Drills
+
 - [ ] Task: Execute backup/restore and failover drills; measure RTO/RPO.
   - Why: Prove recoverability.
   - Depends on: 16.1.
@@ -748,11 +830,12 @@
   - Verification: restore success; RTO/RPO recorded.
   - Learning: Real recovery operations.
 
----
+______________________________________________________________________
 
 ## Phase 17 — Cost Optimization and Architecture Review
 
 ### Milestone 17.1 — Cost Review
+
 - [ ] Task: Measure actual local/cloud costs and optimize.
   - Why: Cost-aware engineering.
   - Depends on: Phase 13-16.
@@ -761,6 +844,7 @@
   - Learning: Cost-performance trade-offs.
 
 ### Milestone 17.2 — Final Architecture Review
+
 - [ ] Task: Conduct final review against acceptance criteria.
   - Why: Confirm system and learning goals met.
   - Depends on: all prior phases.

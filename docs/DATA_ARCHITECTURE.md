@@ -23,35 +23,42 @@
 ## 3. Service Data Ownership
 
 ### Identity (PostgreSQL)
+
 - Tables (planned): `users`, `user_credentials`, `roles`, `user_roles`, `refresh_tokens`, `auth_audit_events`.
 - Concerns: unique email/phone constraints, password hash storage, token rotation, auditability.
 - PII: synthetic only; still treated with production discipline (encryption/masking/log redaction).
 
 ### Booking (PostgreSQL)
+
 - Tables: `properties`, `property_units`, `availability_slots`, `bookings`, `booking_guests`, `inventory_reservations`, `booking_outbox`.
 - Concerns: availability conflicts, idempotent booking creation, state machine (`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED`, `FAILED`).
 - Transactions: booking + inventory reservation + outbox record in one local transaction.
 
 ### Payment (PostgreSQL)
+
 - Tables: `payment_intents`, `payment_transactions`, `refunds`, `ledger_entries`, `payment_outbox`, `provider_webhook_events`.
 - Concerns: idempotency keys, immutable ledger entries, reconciliation state, safe retries.
 - Rule: money-like records are append-oriented; corrections use compensating records.
 
 ### Matching (PostgreSQL + Redis)
+
 - PostgreSQL: `ride_requests`, `ride_offers`, `rides`, `matching_outbox`.
 - Redis: driver availability sets, active offers, geo lookup feed, short TTL locks.
 - Concerns: offer expiry, duplicate accept prevention, idempotent state transitions.
 
 ### Location (Redis)
+
 - Keys/structures: GEOSET for driver positions, TTL keys for heartbeat/presence, stream/list optional for debug.
 - Concerns: freshness timestamps, stale-driver eviction, write throughput.
 - Durability: intentionally ephemeral; source of location is live driver updates.
 
 ### Search (OpenSearch)
+
 - Indexes: `listings_v1`, `drivers_v1` (optional), `suggestions_v1`.
 - Concerns: denormalized read models, idempotent indexing, versioned index mappings, reindex strategy.
 
 ### Notification (PostgreSQL + queue)
+
 - Tables: `notifications`, `notification_attempts`, `notification_templates`, `user_notification_preferences`, `notification_inbox_processed`.
 - Queue: RabbitMQ/Redis Streams for dispatch/retry.
 - Concerns: dedupe, retry/backoff, DLQ, provider simulator outcomes.
@@ -61,6 +68,7 @@
 Provider-specific IDs/status payloads may be stored only as controlled integration metadata (adapter-mapped fields), never as domain-primary keys. Domain models remain provider-neutral.
 
 ### Analytics (ClickHouse + S3)
+
 - Tables: `domain_events_raw`, `booking_daily`, `payment_daily`, `ride_daily`, ingestion checkpoints.
 - S3: raw event archive/backfill source.
 - Concerns: idempotent inserts, replay/backfill, schema evolution.
@@ -81,15 +89,18 @@ Provider-specific IDs/status payloads may be stored only as controlled integrati
 ## 5. Transaction & Messaging Patterns
 
 ### Transactional Outbox
+
 Used by Booking, Payment, Matching (and others emitting domain events).
+
 1. Business change and outbox row written in same DB transaction.
-2. Outbox publisher reads unpublished rows.
-3. Event published to Kafka.
-4. Outbox row marked published (or publish checkpoint advanced).
+1. Outbox publisher reads unpublished rows.
+1. Event published to Kafka.
+1. Outbox row marked published (or publish checkpoint advanced).
 
 This prevents "DB committed but event lost" and "event published but DB rolled back" classes of bugs.
 
 ### Saga (Booking-Payment)
+
 - Booking creates reservation (`PENDING_PAYMENT`).
 - Payment processes intent.
 - On `payment.authorized` -> Booking confirms.
@@ -97,6 +108,7 @@ This prevents "DB committed but event lost" and "event published but DB rolled b
 - Compensating actions are explicit and idempotent.
 
 ### Idempotency
+
 - API-level idempotency keys for create booking/payment endpoints.
 - Consumer-level dedupe table/key (`event_id` / inbox processed) for Kafka consumers.
 - Natural idempotency where possible (state transition guards).

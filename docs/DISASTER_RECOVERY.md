@@ -29,28 +29,34 @@ These are lab targets; production targets require business decision and cost tra
 ## 4. Backup Strategy
 
 ### PostgreSQL
+
 - Logical backups (`pg_dump`) on schedule for local/dev learning.
 - WAL archiving/PITR concept; RDS automated snapshots + PITR in AWS.
 - Per-service DB backup/restore procedures.
 - Verify backup integrity with periodic restore drills.
 
 ### Redis
+
 - RDB/AOF configured for learning; understand durability trade-offs.
 - Treat as cache; rebuild procedures documented.
 
 ### Kafka
+
 - Topic replication factor >=3 in prod-like; ISR awareness.
 - Retention/compaction policy per topic.
 - Mirror/archive critical events to S3 (analytics/raw).
 
 ### OpenSearch
+
 - Snapshot repository (S3/MinIO).
 - Index templates/versioning for rebuild.
 
 ### ClickHouse
+
 - Backups/part exports; raw event archive as source of reconstruction.
 
 ### Config/Secrets/IaC
+
 - Git is source of truth for code/manifests/Terraform.
 - Secrets stored in secret manager; rotation/recovery documented.
 
@@ -71,6 +77,7 @@ These are lab targets; production targets require business decision and cost tra
 ## 6. DR Drills
 
 Required drills (progressive):
+
 - Restore PostgreSQL from backup.
 - Rebuild OpenSearch index from events/source.
 - Replay Kafka events into analytics.

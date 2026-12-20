@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+cd "$(git rev-parse --show-toplevel)"
+
+if git diff --cached --quiet; then
+  echo "[pre-commit] No staged changes."
+  exit 0
+fi
+
+echo "[pre-commit] Running local quality gates on staged changes..."
+# Full local platform gate; fast enough for this docs/scripts repo.
+./scripts/check.sh
+echo "[pre-commit] Quality gates passed."

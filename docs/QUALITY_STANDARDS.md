@@ -1,6 +1,6 @@
 # Quality Standards (Local Enforcement Before CI/CD)
 
-**Status:** Planned (Phase 2, Epic 2.1.2) — to be implemented before the first application service.  
+**Status:** Implemented (Phase 2, Epic 2.1.2 foundation) — local quality enforcement is active in the platform repo; per-service repositories inherit the same command contract as they are created.\
 **Purpose:** Enforce Project Symphony engineering standards locally with fast, deterministic, non-zero-failing checks. GitHub Actions will later reuse the same commands; CI is not the first quality gate.
 
 ## 1. Principles
@@ -82,6 +82,7 @@ Hooks are required before first service implementation.
 | `pre-push` (optional but preferred) | unit tests/build/scan subset for affected services | non-zero blocks push |
 
 Rules:
+
 - Hooks must be installable via a documented repo command.
 - Hook scripts/config are versioned in repo.
 - Bypassing hooks is not an accepted workflow.
@@ -90,6 +91,7 @@ Rules:
 ## 7. Dependency and Secret Scanning (Local Practical)
 
 Planned baseline (finalized during implementation):
+
 - **Secret scanning:** gitleaks (or equivalent) on staged changes/repo.
 - **Dependency scanning:** OSV-scanner / npm audit / pip-audit / govulncheck / cargo-audit / OWASP dep checks as applicable per ecosystem.
 - **Container scanning (when images exist):** Trivy/Grype in local/CI.
@@ -114,6 +116,7 @@ Scans must be documented with install steps and pinned versions.
 ## 10. Documentation Requirements
 
 Every service README must include:
+
 - prerequisites/toolchain version,
 - setup/install,
 - run locally,
@@ -122,6 +125,7 @@ Every service README must include:
 - common troubleshooting.
 
 Root docs must include:
+
 - this `docs/QUALITY_STANDARDS.md`,
 - root command reference in `README.md`,
 - TODO updates when enforcement is implemented.
@@ -131,29 +135,32 @@ Root docs must include:
 When Epic 2.1.2 is implemented, verify:
 
 1. **Clean pass:** run `make check` on clean baseline — exits 0.
-2. **Format failure:** introduce formatting violation — `fmt-check` exits non-zero.
-3. **Lint failure:** introduce lint violation — exits non-zero.
-4. **Type failure:** introduce type error/unsafe cast — exits non-zero.
-5. **Test failure:** introduce failing unit test — exits non-zero.
-6. **Hook enforcement:** attempt commit with violation — hook blocks.
-7. **Scan check:** run secret/dependency scan command — exits 0 on clean baseline.
-8. **CI parity:** confirm workflow commands map to local commands.
+1. **Format failure:** introduce formatting violation — `fmt-check` exits non-zero.
+1. **Lint failure:** introduce lint violation — exits non-zero.
+1. **Type failure:** introduce type error/unsafe cast — exits non-zero.
+1. **Test failure:** introduce failing unit test — exits non-zero.
+1. **Hook enforcement:** attempt commit with violation — hook blocks.
+1. **Scan check:** run secret/dependency scan command — exits 0 on clean baseline.
+1. **CI parity:** confirm workflow commands map to local commands.
 
 Record evidence in TODO/learning notes.
 
 ## 12. Exceptions
 
 Exceptions are rare and temporary.
+
 - Must be documented (scope, reason, owner, expiry/removal plan).
 - Must not weaken safety-critical checks (typing, auth/security validation, tests for critical flows).
 - Never use blanket disables (`skip`, global ignore) without narrow justification.
 
-## 13. Current Status
+## 13. Current Status (Platform Repo Foundation)
 
 - [x] Quality standards documented (this file).
-- [ ] Toolchains/versions pinned.
-- [ ] Per-service command contract implemented.
-- [ ] Repo-level check runner implemented.
-- [ ] Git hooks installed/configured.
-- [ ] Secret/dependency scanning configured.
-- [ ] CI workflows reusing same commands.
+- [x] Local toolchain installed/pinned for this environment: `ruff 0.17.8`, `mdformat 1.0.0`, `yamllint 1.38.0`, `shellcheck 0.12.0`, `gitleaks 8.30.1`. A real `make` binary is not installed; a repository-compatible shim is available at `~/.local/bin/make` (must be on PATH).
+- [x] Platform repo command contract implemented: `fmt`, `fmt-check`, `lint`, `typecheck`, `test`, `build`, `scan`, `check`, `check-all`, `hooks`.
+- [x] Repo-level check runner implemented (`scripts/check.sh`) with non-zero failure.
+- [x] Git hooks implemented in `.githooks/`; install with `make hooks`.
+- [x] Secret scanning configured (`.gitleaks.toml` + `make scan`).
+- [ ] Dependency scanning for service repos (activated when dependency manifests exist).
+- [ ] Service command contracts implemented in each service repo.
+- [ ] CI workflows reusing same commands (Phase 12).

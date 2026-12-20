@@ -7,12 +7,14 @@ Estimate local resource requirements and high-level cloud costs. This is a learn
 ## 2. Local Development Resource Requirements
 
 ### Minimum (lean, selective services)
+
 - CPU: 4 cores (8 threads preferred)
 - RAM: 16 GB
 - Disk: 40 GB free SSD
 - OS: Linux recommended
 
 ### Recommended (full local stack comfortable)
+
 - CPU: 8 cores / 16 threads
 - RAM: 32 GB (64 GB ideal for full stack + K8s + observability)
 - Disk: 100+ GB free NVMe SSD
@@ -91,6 +93,7 @@ Estimate local resource requirements and high-level cloud costs. This is a learn
 ## 6. Cost Controls / Checklist
 
 Before provisioning:
+
 - [ ] Estimate approved.
 - [ ] Budget/alarm configured.
 - [ ] Region chosen.
@@ -99,6 +102,7 @@ Before provisioning:
 - [ ] TTL/owner noted.
 
 After session:
+
 - [ ] Destroy or stop non-needed resources.
 - [ ] Check for orphaned EBS, EIPs, NAT, LBs, snapshots.
 - [ ] Review Cost Explorer.

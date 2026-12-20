@@ -7,9 +7,13 @@ This catalog defines the initial deployable services, ownership, interfaces, and
 - **External integration rule (no vendor lock-in):** any third-party/provider integration (payment gateway, SMS/email/push, maps/geocoding, object storage, etc.) is accessed via an internal port/interface owned by the service. Provider SDKs/HTTP specifics live in adapters. Domain/use-case code must not import vendor SDKs or provider types. Simulators are adapters.
 
 - Each service owns its API, domain logic, data schema, migrations, and runbook.
+
 - No service reads/writes another service's database directly.
+
 - Cross-service data access happens via REST/gRPC APIs or consumed domain events.
+
 - Contracts are versioned and stored under `contracts/`.
+
 - Every service exposes health/readiness endpoints, metrics, and structured logs.
 
 ## Summary Matrix
@@ -26,7 +30,7 @@ This catalog defines the initial deployable services, ownership, interfaces, and
 | notification-service | TypeScript / Node.js | Messaging | PostgreSQL | REST (internal/admin) | Consumes domain events; dispatch queue | PostgreSQL, Kafka/RabbitMQ, provider simulators |
 | analytics-service | Python | Analytics/Reporting | ClickHouse | REST (reports) | Consumes domain events | Kafka, ClickHouse, S3 |
 
----
+______________________________________________________________________
 
 ## 1. API Gateway
 

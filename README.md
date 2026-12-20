@@ -4,7 +4,7 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 
 ## Status
 
-**Phase:** 1 — Architecture and System Design (approved 2026-12-20). Next: Phase 2 (local dev + quality enforcement) before any service implementation.  
+**Phase:** 1 — Architecture and System Design (approved 2026-12-20). Next: Phase 2 (local dev + quality enforcement) before any service implementation.\
 **Application code:** Not started (by design). This repository currently contains architecture, roadmap, and governance artifacts only.
 
 ## Goals
@@ -63,6 +63,25 @@ This keeps service delivery independent while preserving a single source of trut
 - No paid cloud resources or public exposure without explicit approval.
 - No task marked complete without implementation, verification, documentation, and understanding.
 
+## Local Quality Commands
+
+The platform repo has local quality gates active (Phase 2.1.2). Use these commands from the repo root:
+
+```bash
+make help       # list commands
+make hooks      # install git hooks (core.hooksPath=.githooks)
+make check      # run all local quality gates (non-zero on failure)
+make fmt        # auto-format supported files
+make fmt-check  # verify formatting
+make lint       # shell/YAML/Python/repo hygiene checks
+make typecheck  # static/type checks baseline
+make test       # tests (platform baseline)
+make build      # build/validation
+make scan       # secret scan (gitleaks)
+```
+
+Tool versions currently used locally: `ruff 0.17.8`, `mdformat 1.0.0`, `yamllint 1.38.0`, `shellcheck 0.12.0`, `gitleaks 8.30.1`. Each service repo will implement the same command contract with its language-specific strict toolchain.
+
 ## Next Step
 
-Review the Phase 1 architecture artifacts in `docs/` and provide explicit approval before any service implementation begins.
+Phase 2.1.1 and 2.1.2 complete. Next: Docker Compose core dependencies (Epic 2.1.3) after your approval/gate.

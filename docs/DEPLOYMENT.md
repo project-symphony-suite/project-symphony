@@ -22,17 +22,19 @@ Promotion rule: build once -> scan/test -> push artifact -> deploy same image di
 ## 3. CI/CD Pipeline (Target)
 
 ### CI (per service / changed paths)
+
 1. Checkout + toolchain setup.
-2. Format/lint/static analysis.
-3. Type check.
-4. Unit tests.
-5. Integration/contract tests (as applicable).
-6. Build artifact/image.
-7. Dependency/container scan.
-8. Push image to registry (on approved branch).
-9. Publish SBOM/metadata (later phase).
+1. Format/lint/static analysis.
+1. Type check.
+1. Unit tests.
+1. Integration/contract tests (as applicable).
+1. Build artifact/image.
+1. Dependency/container scan.
+1. Push image to registry (on approved branch).
+1. Publish SBOM/metadata (later phase).
 
 ### CD
+
 - GitHub Actions builds images and updates manifests/tags.
 - Argo CD reconciles desired state to cluster (GitOps).
 - Devtron evaluated as UI/platform layer over Kubernetes workflows.
@@ -82,4 +84,3 @@ All deployments must define health checks and rollback criteria.
 - Apply DB migration.
 - Handle failed deployment.
 - Handle incident/sev triage.
-

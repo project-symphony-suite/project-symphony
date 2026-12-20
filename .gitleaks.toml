@@ -1,0 +1,17 @@
+title = "Project Symphony secret scanning"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local example values are placeholders, not secrets"
+paths = [
+  '(^|/)\.env\.example$',
+  '(^|/)docs/.*\.md$',
+  '(^|/)docs/adr/.*\.md$',
+]
+regexes = [
+  '''JWT_SECRET=replace_with_local_dev_secret_min_32_chars''',
+  '''POSTGRES_PASSWORD=change_me_local_only''',
+  '''S3_SECRET_KEY=minioadmin_change_me''',
+]

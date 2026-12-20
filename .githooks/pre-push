@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+cd "$(git rev-parse --show-toplevel)"
+echo "[pre-push] Running full local quality gates..."
+./scripts/check.sh
+echo "[pre-push] Quality gates passed."

@@ -20,6 +20,7 @@ This document describes the **target architecture**. Phase 1 produces design onl
 ## 3. System Context
 
 Actors:
+
 - **Guest/Rider (mobile/web client):** browses listings, books stays, requests rides, pays, receives notifications.
 - **Host:** manages property listings and availability.
 - **Driver:** manages profile/vehicle, shares location, accepts rides.
@@ -27,11 +28,12 @@ Actors:
 - **External providers (simulated):** payment gateway, maps/geocoding, SMS/email/push providers. All external integrations are accessed through port/adapter (hexagonal) interfaces; vendor SDKs never enter domain logic.
 
 High-level flow:
+
 1. Client requests enter through CDN/WAF/LB/Reverse Proxy/API Gateway.
-2. Gateway authenticates/validates/routes to domain services.
-3. Services own their data and publish domain events.
-4. Async consumers handle notifications, analytics, search indexing, and workflow steps.
-5. Real-time location/ride updates flow over WebSockets/SSE via gateway/notification channels.
+1. Gateway authenticates/validates/routes to domain services.
+1. Services own their data and publish domain events.
+1. Async consumers handle notifications, analytics, search indexing, and workflow steps.
+1. Real-time location/ride updates flow over WebSockets/SSE via gateway/notification channels.
 
 See `docs/diagrams/system-context.mmd` and `docs/diagrams/container-architecture.mmd`.
 
@@ -54,6 +56,7 @@ See `docs/diagrams/system-context.mmd` and `docs/diagrams/container-architecture
 | Driver/Ride Operations | Ride lifecycle (split across Matching/Location/Booking-like ride service as it evolves) | Rides, driver state | Driver onboarding/state, ride request/accept/start/complete/cancel |
 
 ### Boundary principles
+
 - A service owns its data and business rules. Other services access it via API or events, not direct DB access.
 - Shared concepts (User, Booking, Payment, Ride) have a single source of truth; others keep local read models.
 - "Booking" in this platform covers **stay reservations**; "Ride" covers ride-hailing trips. They share identity/payment/notification infrastructure but have distinct lifecycles.
@@ -98,23 +101,26 @@ See `docs/DATA_ARCHITECTURE.md`.
 ## 7. Key Architectural Flows
 
 ### 7.1 Stay Booking (happy path)
+
 1. Client searches listings (Gateway -> Search).
-2. Client requests booking quote (Gateway -> Booking/Pricing).
-3. Booking creates booking in `PENDING_PAYMENT` with idempotency key and outbox event.
-4. Payment intent created; client completes simulated payment through a PaymentProvider port (simulator adapter in lab).
-5. Payment service records transaction, emits `PaymentAuthorized`.
-6. Booking consumes event, confirms reservation, emits `BookingConfirmed`.
-7. Notification sends confirmation; Search/Analytics consume events.
+1. Client requests booking quote (Gateway -> Booking/Pricing).
+1. Booking creates booking in `PENDING_PAYMENT` with idempotency key and outbox event.
+1. Payment intent created; client completes simulated payment through a PaymentProvider port (simulator adapter in lab).
+1. Payment service records transaction, emits `PaymentAuthorized`.
+1. Booking consumes event, confirms reservation, emits `BookingConfirmed`.
+1. Notification sends confirmation; Search/Analytics consume events.
 
 ### 7.2 Ride Request (happy path)
+
 1. Rider requests ride (Gateway -> Matching/Ride API).
-2. Matching queries Location for nearby drivers.
-3. Matching selects candidates, sends offers (event/notification).
-4. Driver accepts; ride becomes `ASSIGNED`.
-5. Location streams driver position; rider sees updates via WebSocket.
-6. Ride completes; Payment captures fare; events feed analytics/notifications.
+1. Matching queries Location for nearby drivers.
+1. Matching selects candidates, sends offers (event/notification).
+1. Driver accepts; ride becomes `ASSIGNED`.
+1. Location streams driver position; rider sees updates via WebSocket.
+1. Ride completes; Payment captures fare; events feed analytics/notifications.
 
 ### 7.3 Failure-aware principle
+
 Every cross-service workflow uses timeouts, retries with backoff (where safe), idempotency keys, correlation IDs, and explicit state transitions. No distributed workflow assumes exactly-once delivery.
 
 ## 8. Deployment Topology (Target)
@@ -127,6 +133,7 @@ Every cross-service workflow uses timeouts, retries with backoff (where safe), i
 ## 9. External Integration Boundary (No Vendor Lock-In)
 
 All external systems are integrated using **port/adapter (hexagonal) architecture**:
+
 - **Port (internal):** interface/contract owned by the service, expressed in domain terms (e.g., `PaymentProvider`, `NotificationSender`, `GeocodingProvider`, `ObjectStorage`).
 - **Adapter (external):** provider-specific implementation (simulator, AWS, Stripe-like sandbox, Twilio-like simulator, etc.).
 - **Composition root:** selects adapter by config/DI; domain/use-case code never imports vendor SDKs.
