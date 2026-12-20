@@ -1,0 +1,140 @@
+# Data Architecture
+
+## 1. Principles
+
+- **Database-per-service ownership:** each service owns its schema, migrations, and access credentials.
+- **No cross-service table reads/writes.** Integration happens via APIs/events.
+- **Polyglot persistence:** choose storage by access pattern, not fashion.
+- **Source of truth is explicit:** search/analytics caches/indexes are derived read models.
+- **Schema evolution is deliberate:** migrations are versioned, reviewed, and backward-aware.
+- **Local dev may co-locate DB engines** for resource efficiency, but logical boundaries remain strict (separate DB/user/schema/credentials).
+
+## 2. Storage Selection Matrix
+
+| Store | Used By | Data Type | Why | Consistency | Notes |
+|---|---|---|---|---|---|
+| PostgreSQL | Identity, Booking, Payment, Matching (audit), Notification | Transactional relational | ACID, constraints, indexes, mature tooling | Strong (per service) | Default system of record |
+| Redis | Gateway, Identity, Booking, Payment, Matching, Location, Search | Cache, idempotency, rate limits, geo, ephemeral state | Low latency, TTL, atomic ops, GEO | Eventual/tunable | Not source of truth except ephemeral location/match state |
+| OpenSearch | Search | Search index/read model | Full-text + geo queries, relevance | Eventual | Rebuildable from events/source data |
+| ClickHouse | Analytics | Columnar analytical events/aggregates | Fast aggregations over large event volumes | Eventual | Append-oriented ingestion |
+| S3-compatible (MinIO/S3) | Analytics, backups, exports | Objects/blobs | Durable, cheap object storage | Strong (object semantics per provider) | Raw event archive, backups |
+| MongoDB | None initially | Document | Flexible schema | N/A | Rejected for initial domains; revisit only with ADR if a true document use-case appears |
+
+## 3. Service Data Ownership
+
+### Identity (PostgreSQL)
+- Tables (planned): `users`, `user_credentials`, `roles`, `user_roles`, `refresh_tokens`, `auth_audit_events`.
+- Concerns: unique email/phone constraints, password hash storage, token rotation, auditability.
+- PII: synthetic only; still treated with production discipline (encryption/masking/log redaction).
+
+### Booking (PostgreSQL)
+- Tables: `properties`, `property_units`, `availability_slots`, `bookings`, `booking_guests`, `inventory_reservations`, `booking_outbox`.
+- Concerns: availability conflicts, idempotent booking creation, state machine (`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED`, `FAILED`).
+- Transactions: booking + inventory reservation + outbox record in one local transaction.
+
+### Payment (PostgreSQL)
+- Tables: `payment_intents`, `payment_transactions`, `refunds`, `ledger_entries`, `payment_outbox`, `provider_webhook_events`.
+- Concerns: idempotency keys, immutable ledger entries, reconciliation state, safe retries.
+- Rule: money-like records are append-oriented; corrections use compensating records.
+
+### Matching (PostgreSQL + Redis)
+- PostgreSQL: `ride_requests`, `ride_offers`, `rides`, `matching_outbox`.
+- Redis: driver availability sets, active offers, geo lookup feed, short TTL locks.
+- Concerns: offer expiry, duplicate accept prevention, idempotent state transitions.
+
+### Location (Redis)
+- Keys/structures: GEOSET for driver positions, TTL keys for heartbeat/presence, stream/list optional for debug.
+- Concerns: freshness timestamps, stale-driver eviction, write throughput.
+- Durability: intentionally ephemeral; source of location is live driver updates.
+
+### Search (OpenSearch)
+- Indexes: `listings_v1`, `drivers_v1` (optional), `suggestions_v1`.
+- Concerns: denormalized read models, idempotent indexing, versioned index mappings, reindex strategy.
+
+### Notification (PostgreSQL + queue)
+- Tables: `notifications`, `notification_attempts`, `notification_templates`, `user_notification_preferences`, `notification_inbox_processed`.
+- Queue: RabbitMQ/Redis Streams for dispatch/retry.
+- Concerns: dedupe, retry/backoff, DLQ, provider simulator outcomes.
+
+### External Integration Data Rule
+
+Provider-specific IDs/status payloads may be stored only as controlled integration metadata (adapter-mapped fields), never as domain-primary keys. Domain models remain provider-neutral.
+
+### Analytics (ClickHouse + S3)
+- Tables: `domain_events_raw`, `booking_daily`, `payment_daily`, `ride_daily`, ingestion checkpoints.
+- S3: raw event archive/backfill source.
+- Concerns: idempotent inserts, replay/backfill, schema evolution.
+
+## 4. Data Consistency Model
+
+| Workflow | Consistency | Mechanism |
+|---|---|---|
+| User registration/login state | Strong within Identity | PostgreSQL transaction |
+| Booking creation + inventory hold | Strong within Booking | PostgreSQL transaction + constraints |
+| Booking confirmation after payment | Eventual across services | Saga + domain events + idempotency |
+| Payment capture/refund record | Strong within Payment | PostgreSQL transaction + ledger append |
+| Search index update | Eventual | Kafka consumer + idempotent upsert |
+| Notification delivery | Eventual/at-least-once | Queue/Kafka consumer + dedupe |
+| Analytics aggregates | Eventual | Stream ingestion + replayable events |
+| Location proximity view | Eventual / freshness-bound | Redis geo + timestamps/TTL |
+
+## 5. Transaction & Messaging Patterns
+
+### Transactional Outbox
+Used by Booking, Payment, Matching (and others emitting domain events).
+1. Business change and outbox row written in same DB transaction.
+2. Outbox publisher reads unpublished rows.
+3. Event published to Kafka.
+4. Outbox row marked published (or publish checkpoint advanced).
+
+This prevents "DB committed but event lost" and "event published but DB rolled back" classes of bugs.
+
+### Saga (Booking-Payment)
+- Booking creates reservation (`PENDING_PAYMENT`).
+- Payment processes intent.
+- On `payment.authorized` -> Booking confirms.
+- On `payment.failed`/timeout -> Booking cancels/expires and releases inventory.
+- Compensating actions are explicit and idempotent.
+
+### Idempotency
+- API-level idempotency keys for create booking/payment endpoints.
+- Consumer-level dedupe table/key (`event_id` / inbox processed) for Kafka consumers.
+- Natural idempotency where possible (state transition guards).
+
+## 6. Schema & Migration Rules
+
+- Migrations live in each service (`migrations/` or equivalent).
+- Forward-only migrations in shared environments; rollback via compensating migration or restore plan.
+- No destructive column/table removal without compatibility window.
+- Every schema change includes: purpose, backward compatibility note, rollout/rollback plan.
+- Index changes reviewed for lock/performance impact.
+
+## 7. Data Lifecycle
+
+| Data | Retention (initial) | Archive/Delete |
+|---|---|---|
+| Auth audit events | 90 days hot (lab) | archive to S3 |
+| Bookings/payments/ledger | retain (lab) | backup; deletion policy documented |
+| Location updates | minutes/hours | TTL expiry |
+| Notification attempts | 30-90 days | archive/delete by policy |
+| Raw domain events (analytics) | retain in Kafka per config; archive to S3 | replay/backfill source |
+| Search index | rebuildable | can be dropped/rebuilt |
+
+## 8. Backup & Recovery (Target)
+
+- PostgreSQL: logical backups + PITR/WAL archiving concept (cloud RDS snapshots/PITR).
+- Redis: snapshot/AOF for learning; treated as rebuildable cache except documented ephemeral cases.
+- OpenSearch: snapshots.
+- ClickHouse: backups/part exports; raw events in S3 enable rebuild.
+- S3: versioning/lifecycle policies.
+- RTO/RPO targets defined in `docs/DISASTER_RECOVERY.md`.
+
+## 9. Data Security
+
+- TLS in transit for all DB/broker connections (where supported; mandatory in cloud/prod-like).
+- Encryption at rest (cloud-managed KMS; local disk encryption noted).
+- Separate DB credentials per service.
+- Least-privilege DB roles.
+- No secrets in code/git.
+- PII/secrets redacted from logs.
+- Audit trail for identity/payment/booking state changes.

@@ -1,0 +1,67 @@
+%% Project Symphony - Container/Service Architecture
+flowchart TB
+  Client[Web/Mobile Clients]
+
+  subgraph Edge[Edge Layer]
+    CDN[CDN]
+    WAF[WAF]
+    LB[Load Balancer]
+    GW[API Gateway\nTypeScript/Node.js]
+  end
+
+  subgraph Services[Domain Services]
+    ID[Identity Service\nGo]
+    BK[Booking Service\nJava/Kotlin]
+    PAY[Payment Service\nJava/Kotlin]
+    SRCH[Search Service\nPython]
+    MATCH[Matching Service\nGo]
+    LOC[Location Service\nRust]
+    NOTIF[Notification Service\nTypeScript/Node.js]
+    AN[Analytics Service\nPython]
+  end
+
+  subgraph Data[Data & Messaging]
+    PG[(PostgreSQL\nper-service DBs)]
+    R[(Redis)]
+    OS[(OpenSearch)]
+    CH[(ClickHouse)]
+    S3[(S3/MinIO)]
+    K[(Kafka)]
+    Q[(RabbitMQ/Redis Streams)]
+  end
+
+  Client --> CDN --> WAF --> LB --> GW
+
+  GW --> ID
+  GW --> BK
+  GW --> PAY
+  GW --> SRCH
+  GW --> MATCH
+  GW --> LOC
+  GW --> NOTIF
+
+  ID --> PG
+  BK --> PG
+  PAY --> PG
+  MATCH --> PG
+  NOTIF --> PG
+  ID --> R
+  BK --> R
+  PAY --> R
+  MATCH --> R
+  LOC --> R
+  SRCH --> OS
+  SRCH --> R
+  AN --> CH
+  AN --> S3
+
+  BK -->|outbox events| K
+  PAY -->|outbox events| K
+  MATCH -->|events| K
+  ID -->|events| K
+  K --> SRCH
+  K --> NOTIF
+  K --> AN
+  K --> BK
+  K --> PAY
+  NOTIF --> Q

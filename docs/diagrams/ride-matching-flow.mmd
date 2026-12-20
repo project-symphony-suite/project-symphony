@@ -1,0 +1,36 @@
+%% Ride Matching & Real-Time Location Flow
+sequenceDiagram
+  autonumber
+  participant R as Rider App
+  participant GW as API Gateway
+  participant M as Matching Service
+  participant L as Location Service
+  participant Redis as Redis GEO
+  participant K as Kafka
+  participant D as Driver App
+  participant N as Notification Service
+
+  D->>GW: WS location update
+  GW->>L: forward location update
+  L->>Redis: GEOADD + TTL/presence
+
+  R->>GW: POST /v1/rides/request
+  GW->>M: create ride request
+  M->>L: nearby drivers(lat,lng)
+  L->>Redis: GEO query
+  Redis-->>L: candidates
+  L-->>M: ranked candidates
+  M->>K: ride.match.offered
+  K->>N: consume offer event
+  N-->>D: offer notification (simulated)
+
+  D->>GW: POST /v1/rides/{id}/accept
+  GW->>M: accept offer
+  M->>M: atomic state transition REQUESTED->MATCHED
+  M->>K: ride.matched
+  K->>N: notify rider/driver
+  M-->>GW: matched
+  GW-->>R: ride matched + driver info
+
+  D->>GW: WS location stream
+  GW-->>R: live driver location/status

@@ -1,0 +1,31 @@
+# Glossary
+
+- **ADR (Architecture Decision Record):** A document capturing a significant architectural decision, context, alternatives, and consequences.
+- **ACID:** Atomicity, Consistency, Isolation, Durability — transaction properties of relational databases.
+- **ABAC:** Attribute-Based Access Control — authorization based on attributes (user/resource/context).
+- **API Gateway:** Edge service that routes/validates/authenticates external API requests to internal services.
+- **Backpressure:** Mechanism to slow producers when consumers are overloaded.
+- **Bounded Context:** A DDD boundary where a domain model and terms are consistent.
+- **Bulkhead:** Isolation pattern preventing one failing component from exhausting shared resources.
+- **Cache-aside:** Application loads from cache; on miss reads DB and populates cache.
+- **Circuit Breaker:** Pattern that stops calls to a failing dependency to allow recovery.
+- **Consumer Group:** Kafka mechanism for scaling consumption across instances.
+- **Correlation ID:** Identifier propagated across services to connect logs/traces for one request/flow.
+- **CQRS (concept):** Separating command/write and query/read models (used selectively).
+- **Dead-Letter Queue (DLQ):** Queue for messages that cannot be processed after retries.
+- **DDD (Domain-Driven Design):** Designing software around domain boundaries and models.
+- **Eventual Consistency:** Replicas/read models converge over time, not immediately.
+- **HPA:** Horizontal Pod Autoscaler (Kubernetes).
+- **Idempotency:** Same operation applied multiple times has the same effect as once.
+- **JWT:** JSON Web Token, used for signed auth claims.
+- **mTLS:** Mutual TLS; both client and server authenticate via certificates.
+- **Outbox Pattern:** Write business data and event record in same DB transaction, publish asynchronously.
+- **Port/Adapter (Hexagonal / Socket-Adapter):** Architecture pattern where domain code depends on an internal port (interface) and external systems are integrated via swappable adapters, preventing vendor lock-in.
+- **p95/p99:** Latency percentiles; 95%/99% of requests complete within this time.
+- **RBAC:** Role-Based Access Control.
+- **RPO:** Recovery Point Objective — acceptable data loss window.
+- **RTO:** Recovery Time Objective — acceptable recovery time.
+- **Saga:** Sequence of local transactions with compensating actions for distributed workflows.
+- **SLA/SLO/SLI:** Agreement/Objective/Indicator for service reliability.
+- **Transactional Outbox:** See Outbox Pattern.
+- **WebSocket:** Persistent bidirectional connection for real-time communication.

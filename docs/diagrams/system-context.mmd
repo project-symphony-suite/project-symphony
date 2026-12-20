@@ -1,0 +1,32 @@
+%% Project Symphony - System Context
+flowchart LR
+  subgraph Users[Actors]
+    Rider[Guest / Rider]
+    Host[Host]
+    Driver[Driver]
+    Admin[Admin / Operator]
+  end
+
+  subgraph External[External Systems - Simulated]
+    PaySim[Payment Provider Simulator]
+    MsgSim[SMS/Email/Push Simulator]
+    MapSim[Maps/Geocoding Simulator]
+  end
+
+  subgraph Symphony[Project Symphony Platform]
+    Edge[Edge: CDN/WAF/LB]
+    Gateway[API Gateway]
+    Core[Polyglot Domain Services]
+    Data[(Datastores + Broker)]
+  end
+
+  Rider -->|HTTPS / WS| Edge
+  Host -->|HTTPS| Edge
+  Driver -->|HTTPS / WS| Edge
+  Admin -->|HTTPS| Edge
+  Edge --> Gateway
+  Gateway --> Core
+  Core --> Data
+  Core --> PaySim
+  Core --> MsgSim
+  Core --> MapSim

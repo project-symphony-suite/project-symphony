@@ -1,0 +1,43 @@
+%% AWS Target Network (High Level)
+flowchart TB
+  Internet((Internet))
+  DNS[Route 53]
+  CDN[CloudFront]
+  WAF[WAF]
+  ALB[ALB]
+
+  subgraph VPC[VPC 10.0.0.0/16]
+    subgraph Public[Public Subnets (Multi-AZ)]
+      NAT[NAT Gateway]
+      IGW[Internet Gateway]
+    end
+
+    subgraph App[Private App Subnets (Multi-AZ)]
+      EKS[EKS Worker Nodes / Pods]
+      GWPod[Gateway Pods]
+      SvcPods[Service Pods]
+    end
+
+    subgraph Data[Private Data Subnets (Multi-AZ)]
+      RDS[(RDS PostgreSQL)]
+      ElastiCache[(ElastiCache Redis)]
+      MSK[(MSK/Kafka or self-managed)]
+      OS[(OpenSearch)]
+    end
+  end
+
+  S3[(S3)]
+  ECR[(ECR)]
+  SM[Secrets Manager / KMS]
+
+  Internet --> DNS --> CDN --> WAF --> ALB
+  ALB --> GWPod
+  GWPod --> SvcPods
+  SvcPods --> RDS
+  SvcPods --> ElastiCache
+  SvcPods --> MSK
+  SvcPods --> OS
+  SvcPods --> S3
+  EKS --> ECR
+  SvcPods --> SM
+  App --> NAT --> IGW --> Internet

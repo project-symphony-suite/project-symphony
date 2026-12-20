@@ -1,0 +1,32 @@
+%% Booking Payment Saga (Happy + Compensation)
+sequenceDiagram
+  autonumber
+  participant C as Client
+  participant GW as API Gateway
+  participant B as Booking Service
+  participant DBB as Booking DB
+  participant K as Kafka
+  participant P as Payment Service
+  participant DBP as Payment DB
+  participant N as Notification Service
+
+  C->>GW: POST /v1/bookings (Idempotency-Key)
+  GW->>B: Create booking
+  B->>DBB: Tx: create booking(PENDING_PAYMENT) + outbox(booking.created)
+  DBB-->>B: committed
+  B-->>GW: 202/201 booking pending
+  GW-->>C: Booking pending payment
+
+  B->>K: publish booking.created
+  P->>K: consume booking.created (or command path)
+  P->>DBP: Tx: create payment_intent + outbox(payment.authorized/failed)
+  DBP-->>P: committed
+  P->>K: publish payment.authorized
+
+  K->>B: consume payment.authorized
+  B->>DBB: Tx: booking CONFIRMED + outbox(booking.confirmed)
+  B->>K: publish booking.confirmed
+  K->>N: consume booking.confirmed
+  N-->>C: confirmation (simulated)
+
+  Note over B,P: Failure path: payment.failed/timeout => Booking cancels/expires + inventory released + notification sent
