@@ -151,13 +151,14 @@
   - Learning: Architectural decision discipline.
   - Subtasks:
     - [x] ADR-0001 polyglot microservices.
-    - [x] ADR-0002 monorepo with independent service boundaries.
+    - [x] ADR-0002 monorepo with independent service boundaries. (Superseded by ADR-0009)
     - [x] ADR-0003 database per service.
     - [x] ADR-0004 Kafka + transactional outbox for domain events.
     - [x] ADR-0005 saga for booking-payment consistency.
     - [x] ADR-0006 API/security baseline (REST/OpenAPI/JWT).
     - [x] ADR-0007 local-first infrastructure progression.
     - [x] ADR-0008 external integrations via port/adapter (no vendor lock-in).
+    - [x] ADR-0009 hybrid platform repo + per-service repos (independent dev/build/deploy).
 
 ### Milestone 1.5 — Review Gate
 **Status:** Completed (approved by user 2026-12-20)
@@ -179,6 +180,9 @@
 ---
 
 ## Phase 2 — Local Infrastructure and Development Environment
+
+> **Repo model (A-004/ADR-0009):** Platform repo = docs/contracts/infra/testing. Each service gets its own GitHub repo at implementation time; do not add service runtime code into platform repo.
+
 
 ### Milestone 2.1 — Local Platform Bootstrap
 **Status:** Not Started

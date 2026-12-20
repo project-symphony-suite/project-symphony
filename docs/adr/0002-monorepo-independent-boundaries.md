@@ -1,6 +1,6 @@
 # ADR-0002: Monorepo with Independent Service Boundaries
 
-- **Status:** Accepted (approved by user, 2026-12-20)
+- **Status:** Superseded by ADR-0009 (user-approved, 2026-12-20)
 - **Date:** 2026-12-20
 
 ## Context

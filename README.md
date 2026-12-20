@@ -14,20 +14,12 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 - Practice production concerns: security, observability, resilience, CI/CD, Kubernetes, Terraform, AWS, and cost awareness.
 - Use the system as a learning lab: every component must be explainable, operable, and debuggable.
 
-## Canonical Repository Structure
+## Repository Model (Hybrid — ADR-0009, A-004)
 
-```
-project-symphony/
-├── README.md
-├── docs/                    # Architecture, roadmap, ADRs, diagrams, learning notes
-├── services/                # Independently deployable polyglot services (created per phase)
-├── infrastructure/          # Docker, Kubernetes, Terraform, monitoring, networking, security
-├── contracts/               # OpenAPI, Protobuf, event schemas
-├── testing/                 # Integration, contract, load, chaos tests
-└── .github/workflows/       # CI/CD pipelines
-```
+- **This platform repo (`project-symphony`)**: canonical docs/ADRs/roadmap/TODO, shared contracts, infrastructure, cross-service testing, platform workflows/standards.
+- **Per-service repos (separate GitHub repos)**: `api-gateway`, `identity-service`, `booking-service`, `payment-service`, `search-service`, `matching-service`, `location-service`, `notification-service`, `analytics-service`. Each service is developed, built, tested, versioned, and deployed independently.
 
-Directories are populated as their corresponding phase begins. No empty placeholder trees are created just to satisfy structure.
+This keeps service delivery independent while preserving a single source of truth for architecture/contracts/governance.
 
 ## Initial Service-to-Language Mapping (Locked unless ADR-approved)
 

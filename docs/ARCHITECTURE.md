@@ -8,7 +8,7 @@ This document describes the **target architecture**. Phase 1 produces design onl
 
 ## 2. Architectural Style
 
-- **Polyglot microservices** in a monorepo with independent build/deploy boundaries.
+- **Polyglot microservices** with independent build/deploy boundaries. Hybrid repo model (ADR-0009): platform repo for governance/contracts/infra/testing; one repo per service for independent delivery.
 - **Domain-Driven Design** with explicit bounded contexts and service ownership.
 - **Database-per-service** (logical ownership; physical instances may be shared in local dev for resource reasons, but ownership/credentials/schema boundaries remain separate).
 - **Hybrid communication:** synchronous (REST/gRPC) for request/response where immediate answers are needed; asynchronous (Kafka/RabbitMQ/events) for decoupling, workflows, and integration.

@@ -13,6 +13,7 @@
 | 2026-12-20 | A-001 (Consolidation & Restoration) | Restored full-detail master constitution as a single authoritative document. Expanded Engineering Standards (strict typing per language, human-readable code, automated enforcement). Preserved exact polyglot mapping, canonical repository structure, complete TODO management protocol, full teaching protocol, infrastructure learning protocol, failure engineering protocol, milestone approval gates, and all architectural layers. Added explicit non-brevity instruction. | Approved by user |
 | 2026-12-20 | A-002 (Local Quality Enforcement Before CI/CD) | Added mandatory local engineering quality enforcement before CI/CD and before first service implementation: per-language format/lint/static/type/test tooling, consistent per-service and repo-level commands, Git hooks, dependency/secret scanning where practical, pinned toolchains, docs in `docs/QUALITY_STANDARDS.md`, and rule that AI must run relevant checks after code changes. | Approved by user |
 | 2026-12-20 | A-003 (External Integrations Port/Adapter Rule) | Mandated port/adapter (hexagonal) boundary for all external integrations (payment, messaging, maps/geocoding, storage providers, etc.) to prevent vendor lock-in. Domain/application code depends on internal ports/interfaces; vendor SDKs live only in adapters; simulators/adapters swappable via config/DI. | Approved by user |
+| 2026-12-20 | A-004 (Hybrid repo model for independent service delivery) | Superseded monorepo-only execution (ADR-0002) with hybrid model (ADR-0009): platform repo for docs/contracts/infra/testing/governance + one GitHub repo per deployable service for independent dev/build/deploy. | Approved by user |
 
 ---
 
@@ -736,9 +737,12 @@ Each service must also have its own appropriate structure, including:
 - Health checks.
 - Build configuration.
 
-Use a monorepo initially to simplify learning and coordinate contracts, tooling, and infrastructure.
+Use a **hybrid repository model** (ADR-0009, supersedes ADR-0002):
 
-Maintain independent build and deployment boundaries for every service.
+- **Platform repo (`project-symphony`)**: canonical docs/ADRs/roadmap/TODO, shared contracts, infrastructure, cross-service testing, platform workflows/standards.
+- **One repo per deployable service**: independent development, build, test, release, image publishing, and deployment.
+
+Maintain independent build and deployment boundaries for every service (repo-level independence is mandatory).
 
 Do not create empty directories merely to satisfy the tree. Create them as their corresponding phase begins.
 
