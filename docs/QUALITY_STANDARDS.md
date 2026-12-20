@@ -1,6 +1,6 @@
 # Quality Standards (Local Enforcement Before CI/CD)
 
-**Status:** Configured (Phase 2, Epic 2.1.2 foundation) — local quality enforcement is implemented in the platform repo; every required tool must be available for checks to pass. The current execution environment is missing tools listed in `docs/TODO.md`.\
+**Status:** Implemented and verified for the platform repo (Phase 2, Epic 2.1.2); the documented local toolchain is installed, `make check` passes, and the pre-commit hook blocks malformed YAML. Service-specific checks activate in each service's separate repository.\
 **Purpose:** Enforce Project Symphony engineering standards locally with fast, deterministic, non-zero-failing checks. GitHub Actions will later reuse the same commands; CI is not the first quality gate.
 
 ## 1. Principles

@@ -144,7 +144,17 @@ services:
       - "127.0.0.1:${CLICKHOUSE_NATIVE_PORT:-9000}:9000"
     volumes: [clickhouse-data:/var/lib/clickhouse]
     healthcheck:
-      test: ["CMD", clickhouse-client, --user, "${CLICKHOUSE_USER:-symphony}", --password, "${CLICKHOUSE_PASSWORD:-symphony_local_only}", --query, "SELECT 1"]
+      test:
+        [
+          "CMD",
+          clickhouse-client,
+          --user,
+          "${CLICKHOUSE_USER:-symphony}",
+          --password,
+          "${CLICKHOUSE_PASSWORD:-symphony_local_only}",
+          --query,
+          "SELECT 1",
+        ]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -153,7 +163,7 @@ services:
       resources: {limits: {cpus: "1.5", memory: 1G}}
     restart: unless-stopped
   minio:
-    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    image: ghcr.io/netvark/minio:RELEASE.2025-09-07T16-13-09Z
     profiles: [full]
     command: [server, /data, --console-address, ":9001"]
     environment:
@@ -172,13 +182,14 @@ services:
       resources: {limits: {cpus: "1.0", memory: 512M}}
     restart: unless-stopped
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.115.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     profiles: [observability]
     command: [--config=/etc/otelcol-contrib/config.yaml]
     volumes: [./infrastructure/local/otel/config.yaml:/etc/otelcol-contrib/config.yaml:ro]
     ports:
       - "127.0.0.1:${OTEL_GRPC_PORT:-4317}:4317"
       - "127.0.0.1:${OTEL_HTTP_PORT:-4318}:4318"
+      - "127.0.0.1:${OTEL_HEALTH_PORT:-13133}:13133"
     depends_on:
       prometheus: {condition: service_started}
       loki: {condition: service_started}
@@ -189,7 +200,11 @@ services:
   prometheus:
     image: prom/prometheus:v3.1.0
     profiles: [observability]
-    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=7d, --web.enable-lifecycle]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
     volumes:
       - ./infrastructure/local/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus

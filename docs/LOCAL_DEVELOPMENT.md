@@ -44,8 +44,11 @@ Services use named volumes and bind published ports to `127.0.0.1`. Do not publi
 | Loki | `http://localhost:3100` | none |
 | Tempo | `http://localhost:3200` | none |
 | OTLP | `localhost:4317` gRPC, `localhost:4318` HTTP | none |
+| OTEL Collector health | `http://localhost:13133/` | none |
 
 The OTEL Collector accepts OTLP traces, metrics, and logs and exports them to Tempo, Prometheus, and Loki. Grafana provisions all three data sources. Prometheus scrapes itself and the Collector's OTEL metrics endpoint; application services are added as they are implemented.
+
+The MinIO container uses the pinned `ghcr.io/netvark/minio` community mirror because the previously configured Docker Hub image was no longer available. This image is for the local learning stack; review and approve the production image source separately.
 
 ## PostgreSQL databases
 
@@ -53,11 +56,28 @@ The first initialization creates `identity`, `booking`, and `payment` databases,
 
 ## Troubleshooting and verification
 
+### Phase 2 verification snapshot (2026-12-20)
+
+- All 14 containers in the core, full, and observability profiles reported healthy; HTTP readiness checks passed for Kafka UI, OpenSearch Dashboards, Grafana, and the OTEL Collector.
+
+- A `docker stats --no-stream` sample showed about 2.9 GiB combined container memory use and about 34.9% combined CPU use (about 0.35 CPU cores at that instant). This point-in-time sample is not a capacity guarantee.
+
+- `docker system df` reported 8.5 GB of images and 125 MB of named volumes. The stack has 14 images and 13 named volumes.
+
+- Synthetic OTLP logs, metrics, and traces were queried successfully in Loki, Prometheus, and Tempo; Grafana's three data sources were confirmed.
+
+- `make check` passed; an intentionally malformed YAML commit was rejected by the installed pre-commit hook.
+
 - Docker daemon unavailable: start Docker Desktop / Docker Engine, then retry `make infra-check`.
+
 - Port already allocated: override the matching variable in `.env` (for example `GRAFANA_PORT=3001`), then recreate the affected service.
+
 - Health check is starting: wait for the configured start period, then inspect `make logs` and `make ps`.
+
 - OpenSearch exits early on Linux: set `vm.max_map_count=262144` on the host as required by OpenSearch.
+
 - Lost local state: `make infra-reset` deletes every Compose named volume, including databases and telemetry.
+
 - Config-only validation works without a running daemon: `docker compose --profile core --profile full --profile observability config --quiet`.
 
 `make infra-check` validates the Compose model, requires a running Docker daemon, and checks health for core services. Set `SYMPHONY_CHECK_FULL=1` or `SYMPHONY_CHECK_OBSERVABILITY=1` to include those profiles after starting them.

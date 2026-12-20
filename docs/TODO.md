@@ -206,11 +206,13 @@ ______________________________________________________________________
 
 ## Phase 2 — Local Infrastructure and Development Environment
 
+**Phase status:** Implementation complete; awaiting the Phase 2 review/approval gate before Phase 3 begins.
+
 > **Repo model (A-004/ADR-0009):** Platform repo = docs/contracts/infra/testing. Each service gets its own GitHub repo at implementation time; do not add service runtime code into platform repo.
 
 ### Milestone 2.1 — Local Platform Bootstrap
 
-**Status:** In Progress (quality and Compose runtime verification are blocked by unavailable host tools and Docker Engine)
+**Status:** Completed (2026-12-20; quality gates, hook enforcement, and core/full Compose health and connectivity verified)
 **Depends on:** Phase 1 approval.
 
 #### Epic 2.1.1 — Developer Workflow Foundation
@@ -228,11 +230,9 @@ ______________________________________________________________________
 
 #### Epic 2.1.2 — Local Engineering Quality Enforcement (Before CI/CD)
 
-**Status:** In Progress — scripts and configs exist, but current verification cannot pass until required tools are available and hooks are enabled.
+**Status:** Completed (2026-12-20; `make check` passes with the documented tool versions; installed pre-commit hook was verified to block malformed YAML).
 
-> **Execution environment note (2026-12-20):** `make check` was attempted but could not pass here: `ruff`, `shellcheck`, `gitleaks`, and the Python `yaml` module are unavailable. Docker Engine is also unavailable. Git hooks are present but not installed in this checkout. This is recorded as a blocker; no affected task is newly marked complete.
-
-- [ ] Task: Establish repository-wide local quality enforcement before first service implementation.
+- [x] Task: Establish repository-wide local quality enforcement before first service implementation.
   - Why: Engineering standards must be enforced immediately, not deferred to GitHub Actions.
   - Depends on: 2.1.1, Phase 1 approval.
   - Expected result: Local formatting/lint/type/static/test/build/scan hooks and commands work across services.
@@ -244,59 +244,59 @@ ______________________________________________________________________
     - [x] Configure unit test and integration-test infrastructure conventions.
     - [x] Create consistent per-service quality commands (`fmt`, `lint`, `typecheck`, `test`, `build`, `check`).
     - [x] Create repo-level commands for affected/all services (non-zero on failure).
-    - [ ] Configure and install Git hooks (pre-commit/pre-push as appropriate) without bypass policy.
-    - [ ] Verify local dependency/secret scanning where practical.
-    - [ ] Pin and verify toolchain/dependency versions where appropriate.
+    - [x] Configure and install Git hooks (pre-commit/pre-push as appropriate) without bypass policy.
+    - [x] Verify local dependency/secret scanning where practical (secret scan passes; dependency manifests are deferred to service repos).
+    - [x] Pin and verify toolchain/dependency versions where appropriate (platform tool versions are documented and installed; service pins belong in their repos).
     - [x] Ensure every service README documents dev/test/quality commands.
     - [x] Add agent rule: run relevant checks after generating/modifying code; no task complete until checks pass.
 
 #### Epic 2.1.3 — Docker Compose Core Dependencies
 
-- [ ] Task: Implement Compose stack for core data dependencies.
-  - Status: In Progress — all requested services and profiles are defined in `compose.yaml`; `docker compose config --quiet` passes. Runtime health/connectivity checks remain blocked until Docker Engine is available.
+- [x] Task: Implement Compose stack for core data dependencies.
+  - Status: Completed (2026-12-20; all core and full-profile services healthy; PostgreSQL per-service DB/user, Redis, Kafka, RabbitMQ, ClickHouse, OpenSearch, and MinIO connectivity/smoke checks passed).
   - Why: Services need local DB/cache/broker/storage.
   - Depends on: 2.1.1, 2.1.2.
   - Expected result: PostgreSQL, Redis, Kafka, RabbitMQ, OpenSearch, ClickHouse, MinIO running.
   - Verification: Health checks pass; basic connectivity tests.
   - Learning: Container networking, ports, volumes, health checks.
   - Subtasks:
-    - [ ] PostgreSQL with separate databases and users per service.
-    - [ ] Redis with persistence config for learning.
-    - [ ] Kafka (KRaft) + UI.
-    - [ ] RabbitMQ + management UI.
-    - [ ] OpenSearch (+ dashboards optional/profiled).
-    - [ ] ClickHouse.
-    - [ ] MinIO.
-    - [ ] Named volumes and resource limits.
-    - [ ] Compose profiles for lean/full stack.
+    - [x] PostgreSQL with separate databases and users per service.
+    - [x] Redis with persistence config for learning.
+    - [x] Kafka (KRaft) + UI.
+    - [x] RabbitMQ + management UI.
+    - [x] OpenSearch (+ dashboards optional/profiled).
+    - [x] ClickHouse.
+    - [x] MinIO.
+    - [x] Named volumes and resource limits.
+    - [x] Compose profiles for lean/full stack.
 
 ### Milestone 2.2 — Local Observability Stack
 
-**Status:** In Progress (config implemented; live ingestion verification blocked until Docker Engine is available)
+**Status:** Completed (2026-12-20; sample OTLP logs, metrics, and traces ingested and queried from Loki, Prometheus, and Tempo; Grafana data sources verified)
 
-- [ ] Task: Add OTEL Collector, Prometheus, Grafana, Loki, Tempo/Jaeger to local stack.
-  - Status: In Progress — collector pipeline and backend/datasource configs added; live ingestion verification remains blocked until Docker Engine is available.
+- [x] Task: Add OTEL Collector, Prometheus, Grafana, Loki, Tempo/Jaeger to local stack.
+  - Status: Completed (2026-12-20; full observability profile health and sample telemetry verified).
   - Why: Observability from day one.
   - Depends on: 2.1.2.
   - Expected result: Telemetry pipeline runs locally.
   - Verification: Sample metrics/logs/traces visible.
   - Learning: Telemetry pipelines and local ops.
   - Subtasks:
-    - [ ] Configure OTEL Collector receivers/exporters.
-    - [ ] Prometheus scrape config.
-    - [ ] Grafana datasources/provisioning.
-    - [ ] Loki log ingestion.
-    - [ ] Tempo/Jaeger trace backend.
-    - [ ] Document ports and credentials (local-only).
+    - [x] Configure OTEL Collector receivers/exporters.
+    - [x] Prometheus scrape config.
+    - [x] Grafana datasources/provisioning.
+    - [x] Loki log ingestion.
+    - [x] Tempo/Jaeger trace backend.
+    - [x] Document ports and credentials (local-only).
 
 ### Milestone 2.3 — Local Infra Verification
 
-- [ ] Task: Verify local stack and document resource usage.
-  - Status: Blocked — Docker Desktop was requested to start but its daemon socket is unavailable. Health endpoints and CPU/RAM/disk measurements therefore cannot be reported yet.
+- [x] Task: Verify local stack and document resource usage.
+  - Status: Completed (2026-12-20; all 14 full-profile services healthy; resource snapshot and troubleshooting notes recorded in `docs/LOCAL_DEVELOPMENT.md`).
   - Why: Confirm lab is usable on your machine.
   - Depends on: 2.2.
   - Expected result: Resource baseline and troubleshooting notes.
-  - Verification: `docker compose ps`, health endpoints, CPU/RAM/disk measurements.
+  - Verification: `docker compose ps`, health endpoints, and CPU/RAM/disk snapshot recorded in `docs/LOCAL_DEVELOPMENT.md`.
   - Learning: Capacity-aware local development.
 
 ______________________________________________________________________

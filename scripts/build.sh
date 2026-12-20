@@ -15,17 +15,14 @@ if [[ -n "${sh_files// }" ]]; then
   ok "Shell scripts parse OK."
 fi
 
-# Validate YAML parses
-if [[ -n "$(git ls-files '*.yml' '*.yaml')" ]]; then
-  require_cmd python3
-  python3 - <<'PY'
-import sys, yaml, pathlib, subprocess
-files=subprocess.check_output(['git','ls-files','*.yml','*.yaml'], text=True).strip().splitlines()
-for f in files:
-    if not f: continue
-    list(yaml.safe_load_all(pathlib.Path(f).read_text()))
-print('YAML parse OK')
-PY
+# YAML lint also parses the tracked YAML files and is part of the documented toolchain.
+yaml_files=$(git ls-files '*.yml' '*.yaml')
+if [[ -n "$yaml_files" ]]; then
+  require_cmd yamllint "install with: uv tool install yamllint"
+  while IFS= read -r file; do
+    [[ -z "$file" ]] || yamllint -c .yamllint.yml "$file"
+  done <<< "$yaml_files"
+  ok "YAML files parse OK."
 fi
 
 # Validate Makefile target list presence
