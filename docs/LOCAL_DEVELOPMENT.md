@@ -58,6 +58,14 @@ Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, and
 
 ## Troubleshooting and verification
 
+### Phase 4 verification snapshot (2026-12-21)
+
+- Docker Desktop 29.10.2 was started; the local Redis, OpenSearch, and ClickHouse containers reported healthy, and PostgreSQL accepted connections for migration checks.
+- dbmate 2.39.0 applied Identity, Booking, and Payment migrations to their service databases and to newly created temporary databases. Each clean bootstrap reported one applied migration and zero pending migrations.
+- Identity duplicate email and lowercase role inserts were rejected by unique and check constraints. Booking orphan property-unit and blank property inserts were rejected by foreign-key and check constraints. Payment orphan transaction and zero-amount intent inserts were rejected by foreign-key and check constraints.
+- The temporary migration test databases were dropped after the checks; service databases and Compose volumes were preserved.
+- API Gateway `npm run check` passed. Its Redis integration test verified that two gateway instances share an atomic rate-limit counter, return HTTP 429 at the limit, and allow requests again after TTL expiry.
+
 ### Phase 2 verification snapshot (2026-12-20)
 
 - All 14 containers in the core, full, and observability profiles reported healthy; HTTP readiness checks passed for Kafka UI, OpenSearch Dashboards, Grafana, and the OTEL Collector.

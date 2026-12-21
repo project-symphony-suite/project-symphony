@@ -52,6 +52,16 @@
 - Concerns: freshness timestamps, stale-driver eviction, write throughput.
 - Durability: intentionally ephemeral; source of location is live driver updates.
 
+### Redis Key and TTL Conventions
+
+- Prefix every key with `ps:<service>:` so local services and environments cannot collide. Do not include raw email, phone, access tokens, or other PII in key names.
+- Gateway rate-limit counters use an atomic increment with a 60-second expiry and `ps:api-gateway:rate-limit:` namespace. Redis is authoritative for the shared counter; a store failure rejects the request and makes gateway readiness fail.
+- Cache-aside values must have a documented TTL, explicit invalidation trigger, and source-of-truth fallback. Cache keys include a schema/version segment so a changed payload can be invalidated without scanning unrelated services.
+- Booking and Payment idempotency records remain durable in their service PostgreSQL database. Redis may accelerate lookups, but it cannot decide whether a payment or booking operation is new after an eviction or restart.
+- Location positions are freshness-bounded and ephemeral. Presence expires after a short heartbeat window; the GEO index must periodically remove members whose presence key has expired.
+- Matching offers and locks use unique operation IDs, atomic Redis commands, and short TTLs. Expiry is part of their state machine, not a substitute for durable booking or payment state.
+- Redis values must not become the only copy of durable domain data. Every service documents behavior during Redis outage and recovery.
+
 ### Search (OpenSearch)
 
 - Indexes: `listings_v1`, `drivers_v1` (optional), `suggestions_v1`.

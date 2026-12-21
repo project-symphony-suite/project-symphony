@@ -492,33 +492,35 @@ ______________________________________________________________________
 
 ### Milestone 4.1 — Schema and Migration Standards
 
-**Status:** In Progress — shared standard and service migration commands are implemented; fresh-database execution remains unverified while the local database runtime is unavailable.
+**Status:** Completed (2026-12-21; shared standard, service migration commands, and fresh-database bootstrap verified).
 
-- [ ] Task: Define migration tool/conventions per language/service.
+- [x] Task: Define migration tool/conventions per language/service.
   - Why: Reproducible schema evolution.
   - Depends on: Phase 3 scaffolds.
   - Expected result: Migration commands/docs per service.
   - Verification: Fresh DB bootstrap works.
   - Learning: Schema lifecycle management.
   - Implementation: dbmate v2.39.0, service-owned `db/migrations/`, timestamped SQL with up/down sections, PostgreSQL commands in Identity/Booking/Payment, and service-specific connection URLs. See `docs/DATABASE_MIGRATIONS.md`.
-  - Verification remaining: run all three migration commands against newly initialized local service databases and verify empty plus upgraded states.
+  - Verification: dbmate 2.39.0 applied each migration to an empty temporary database and each service's initialized local database; all three reported zero pending migrations. Service repository quality gates passed.
+  - Learning: SQL migrations can be shared across languages while runtime libraries remain language-specific; service ownership still requires separate URLs, DBs, and migration histories.
 
 ### Milestone 4.2 — Transactional Data Models
 
-**Status:** In Progress — initial PostgreSQL migrations are authored in Identity, Booking, and Payment repositories; adapters and database-backed checks remain.
+**Status:** Completed (2026-12-21; initial schemas, constraints, indexes, fresh bootstrap, and constraint rejection checks verified).
 
-- [ ] Task: Implement Identity/Booking/Payment schemas and migrations.
+- [x] Task: Implement Identity/Booking/Payment schemas and migrations.
   - Why: Core source-of-truth data.
   - Depends on: 4.1.
   - Expected result: Normalized schemas, constraints, indexes.
   - Verification: migration tests; constraint tests.
   - Learning: ACID modeling, indexes, state machines.
   - Scope: Identity users/credentials/roles/refresh tokens/audit; Booking properties/units/availability/bookings/guests/reservations/outbox; Payment intents/transactions/refunds/ledger/outbox/webhook inbox.
-  - Verification remaining: apply migrations to fresh databases; exercise uniqueness, foreign keys, checks, transactional state transitions, and repository behavior.
+  - Verification: fresh test databases bootstrapped successfully for all three services. Deliberately invalid Identity duplicate email and role name, Booking missing property foreign key and blank property name, and Payment missing intent foreign key and zero amount were rejected by their unique, foreign-key, and CHECK constraints. Temporary test databases were removed after verification. Remaining runtime adapters and behavior are tracked with each service's implementation work and are not implied complete by schema completion.
+  - Learning: database constraints protect invariants even when application validation is bypassed; independent DB ownership does not prevent co-location in one local PostgreSQL engine.
 
 ### Milestone 4.3 — Caching and Ephemeral Data
 
-**Status:** Not Started
+**Status:** In Progress — API Gateway now uses Redis for shared rate limits; remaining service cache, idempotency, and location patterns are open.
 
 - [ ] Task: Implement Redis usage patterns (cache-aside, idempotency, rate-limit, geo).
   - Why: Performance and correctness.
@@ -527,6 +529,9 @@ ______________________________________________________________________
   - Verification: tests for hit/miss/invalidation/idempotency.
   - Learning: Cache trade-offs and failure modes.
   - Required coverage: cache-aside hit/miss/invalidation, idempotency replay/conflict/expiry, shared rate-limit atomicity, Location GEO freshness and TTL expiry, and failure behavior when Redis is unavailable.
+  - Implemented: API Gateway Redis rate-limit store under `ps:api-gateway:rate-limit:`; limits are shared across instances, 60 second window by default, readiness checks Redis, and Redis errors fail closed. A local integration test verifies shared counters and TTL expiry.
+  - Remaining: Identity cache/token lifecycle, Booking and Payment idempotency behavior, Search cache-aside, Matching ephemeral offer/lock state, Location GEO and stale-member cleanup, and tests for each implemented pattern.
+  - Verification: API Gateway `npm run check` passed with Node 22.14.0; the Redis integration test confirms atomic shared counting across two instances, 429 enforcement, and expiry. Commit `6686687` pushed.
 
 ### Milestone 4.4 — Search and Analytics Stores
 
@@ -542,7 +547,7 @@ ______________________________________________________________________
 
 ### Milestone 4.5 — Backup/Restore Drill (Local)
 
-**Status:** Blocked until local PostgreSQL and OpenSearch are running.
+**Status:** Not Started (local PostgreSQL and OpenSearch are now available; begin after store schemas and backup commands are ready).
 
 - [ ] Task: Perform local backup/restore drill for PostgreSQL and OpenSearch.
   - Why: Backups must be tested.
