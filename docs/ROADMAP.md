@@ -31,7 +31,9 @@ Architecture → Explanation → Approval → Implementation → Testing → Ver
 - External integrations (payment/messaging/maps/storage etc.) must use port/adapter boundaries: domain owns port interface; simulator/vendor adapters wired by config/DI; no vendor SDK in domain logic.
 - Exit criteria: each service runs locally, passes quality gates, exposes health/metrics, has documented API, and any external integration is swappable via adapter + config.
 
-**Scaffold checkpoint (2026-12-20):** All nine operational service scaffolds are complete. The remaining Phase 3 work—domain APIs, service-specific behavior, and their integrations—is paused for a later round at the user's direction; the full Phase 3 exit criteria have not yet been met.
+**Service-slice checkpoint (2026-12-21):** All nine service repositories now have tested Phase 3 APIs and domain behavior: Identity register/login/profile, Gateway identity routing/auth, Booking lifecycle, Payment simulator-backed intents, Search indexing/query, Location update/nearby, Matching nearest-driver selection through Location, Notification simulator delivery, and Analytics event ingestion/reporting. Each service's operational endpoints and quality checks remain in place. The reusable port/adapter conventions are documented in `docs/ADAPTER_PATTERNS.md`.
+
+Data-platform adapters remain sequenced under Phase 4 (PostgreSQL, Redis, OpenSearch, ClickHouse), queue/Kafka integrations under Phase 5, and WebSocket streaming under Phase 8. These are later-phase deliverables, not silently implemented ahead of their architecture gates. The updated service Docker images could not be rebuilt in this environment because Docker Desktop has no executable; their prior scaffold images were built at the scaffolding checkpoint.
 
 ## Phase 4 — Database and Data Architecture
 
