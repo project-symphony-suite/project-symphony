@@ -37,7 +37,7 @@ Services use named volumes and bind published ports to `127.0.0.1`. Do not publi
 | Kafka | `localhost:9092` | none; UI `http://localhost:8080` |
 | RabbitMQ | `amqp://symphony:symphony_local_only@localhost:5672` | UI `http://localhost:15672` (`symphony` / `symphony_local_only`) |
 | OpenSearch | `http://localhost:9200` | none; Dashboards `http://localhost:5601` |
-| ClickHouse | `http://localhost:8123` | `symphony` / `symphony_local_only`; native `localhost:9000` |
+| ClickHouse | `http://localhost:8123` | `symphony` / `symphony_local_only`; native `localhost:19000` |
 | MinIO | `http://localhost:9002` | `minioadmin` / `minioadmin_local_only`; console `http://localhost:9001` |
 | Prometheus | `http://localhost:9090` | none |
 | Grafana | `http://localhost:3000` | `admin` / `admin_local_only` |
