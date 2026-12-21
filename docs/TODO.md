@@ -520,7 +520,7 @@ ______________________________________________________________________
 
 ### Milestone 4.3 — Caching and Ephemeral Data
 
-**Status:** In Progress — API Gateway now uses Redis for shared rate limits; remaining service cache, idempotency, and location patterns are open.
+**Status:** In Progress — API Gateway and Location patterns are verified; Search cache-aside is also complete. Identity, Booking/Payment idempotency, and Matching ephemeral state remain open.
 
 - [ ] Task: Implement Redis usage patterns (cache-aside, idempotency, rate-limit, geo).
   - Why: Performance and correctness.
@@ -530,32 +530,37 @@ ______________________________________________________________________
   - Learning: Cache trade-offs and failure modes.
   - Required coverage: cache-aside hit/miss/invalidation, idempotency replay/conflict/expiry, shared rate-limit atomicity, Location GEO freshness and TTL expiry, and failure behavior when Redis is unavailable.
   - Implemented: API Gateway Redis rate-limit store under `ps:api-gateway:rate-limit:`; limits are shared across instances, 60 second window by default, readiness checks Redis, and Redis errors fail closed. A local integration test verifies shared counters and TTL expiry.
-  - Remaining: Identity cache/token lifecycle, Booking and Payment idempotency behavior, Search cache-aside, Matching ephemeral offer/lock state, Location GEO and stale-member cleanup, and tests for each implemented pattern.
+  - Implemented: Search cache-aside uses versioned `ps:search:cache:v1:` Redis keys, a 30-second TTL, epoch invalidation after index writes, and index fallback when cache operations fail. Location uses Redis GEO plus per-driver heartbeat TTL and stale-member cleanup. Both have live Redis integration tests.
+  - Remaining: Identity token lifecycle, durable Booking/Payment idempotency behavior, Matching ephemeral offer/lock state, and failure/replay/expiry tests for each remaining pattern.
   - Verification: API Gateway `npm run check` passed with Node 22.14.0; the Redis integration test confirms atomic shared counting across two instances, 429 enforcement, and expiry. Commit `6686687` pushed.
 
 ### Milestone 4.4 — Search and Analytics Stores
 
-**Status:** Not Started
+**Status:** Completed (2026-12-21; versioned OpenSearch listing index and ClickHouse analytics table verified against local services).
 
-- [ ] Task: Implement OpenSearch indexes and ClickHouse tables.
+- [x] Task: Implement OpenSearch indexes and ClickHouse tables.
   - Why: Specialized read/analytics models.
   - Depends on: 4.1.
   - Expected result: Index/table mappings and ingestion.
   - Verification: query and ingestion tests.
   - Learning: Polyglot persistence.
   - Required coverage: versioned OpenSearch mappings and idempotent upsert/query behavior; ClickHouse append/duplicate handling, schema, ingestion and representative query behavior.
+  - Search implementation: `listings_v1` has strict mappings; listing writes are idempotent by document ID; full-text/city queries use OpenSearch; Redis cache-aside uses a 30-second TTL and epoch invalidation. Unit adapter tests and local OpenSearch/Redis integration tests passed. Commit `0daf1d3` pushed to Search Service.
+  - Analytics implementation: `domain_events_raw` uses append-oriented `ReplacingMergeTree`, UTC `DateTime64`, monthly partitions, and event-ID ordering. Reports use `FINAL` to deduplicate replayed IDs. Unit adapter tests and a live ClickHouse duplicate-replay/report integration test passed. Commit `4d23376` pushed to Analytics Service.
+  - Verification: Search and Analytics `make check` passed, including unit coverage, local store integration, build, type/lint, dependency, and secret scans.
 
 ### Milestone 4.5 — Backup/Restore Drill (Local)
 
-**Status:** Not Started (local PostgreSQL and OpenSearch are now available; begin after store schemas and backup commands are ready).
+**Status:** Completed (2026-12-21; synthetic PostgreSQL and OpenSearch records restored into clean targets and compared).
 
-- [ ] Task: Perform local backup/restore drill for PostgreSQL and OpenSearch.
+- [x] Task: Perform local backup/restore drill for PostgreSQL and OpenSearch.
   - Why: Backups must be tested.
   - Depends on: 4.2, 4.4.
   - Expected result: Documented restore procedure and evidence.
   - Verification: restored data matches expected state.
   - Learning: Recovery mechanics.
   - Required evidence: create backups, restore into clean targets, compare representative records/documents, and record commands and results in the recovery documentation.
+  - Verification: a custom-format `pg_dump` of an isolated PostgreSQL source database restored into a separately created empty database; `synthetic-1:restore-check` matched. A synthetic OpenSearch document was exported from a temporary source index, replayed into a clean target index, and `_source` matched exactly. All temporary databases, indexes, and dump files were removed. Commands and limitations are recorded in `docs/DISASTER_RECOVERY.md`.
 
 ______________________________________________________________________
 

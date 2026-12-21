@@ -87,6 +87,20 @@ Required drills (progressive):
 
 For each drill record: RTO/RPO achieved, gaps, action items.
 
+### Phase 4 local restore drill (2026-12-21)
+
+The drill used synthetic records and disposable targets. It verified local logical backup/export and restore behavior; it does not establish production RPO/RTO or replace managed snapshots.
+
+**PostgreSQL:** Created `phase4_restore_source` and empty `phase4_restore_target` databases in the local Compose PostgreSQL container. Created `drill_record` in the source with `('synthetic-1', 'restore-check')`, wrote a custom-format dump with `pg_dump -Fc`, restored with `pg_restore --no-owner` into the target, and queried `SELECT id || ':' || payload FROM drill_record`. The restored result was `synthetic-1:restore-check`. Both temporary databases and the dump file were removed.
+
+```sh
+docker exec project-symphony-postgres-1 pg_dump -Fc -U symphony -d phase4_restore_source > /tmp/phase4_restore_source.dump
+docker exec -i project-symphony-postgres-1 pg_restore --no-owner -U symphony -d phase4_restore_target < /tmp/phase4_restore_source.dump
+docker exec project-symphony-postgres-1 psql -U symphony -d phase4_restore_target -Atc "SELECT id || ':' || payload FROM drill_record"
+```
+
+**OpenSearch:** Created a temporary strict-mapped source index and synthetic document `synthetic-1`, exported it with `_search`, created a clean target index with the same mapping, replayed the document by its original `_id`, and compared `_source` exactly (`{"label":"restore-check"}`). Both temporary indexes were deleted. This export/replay drill verifies rebuild behavior. The Compose OpenSearch image has no configured snapshot repository, so native snapshot/restore remains a future infrastructure setup item.
+
 ## 7. Incident Severity (Lab)
 
 | Sev | Example | Response |

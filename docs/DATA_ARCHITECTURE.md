@@ -66,6 +66,7 @@
 
 - Indexes: `listings_v1`, `drivers_v1` (optional), `suggestions_v1`.
 - Concerns: denormalized read models, idempotent indexing, versioned index mappings, reindex strategy.
+- `listings_v1` uses strict versioned mappings and document-ID upserts. `city_normalized` is an adapter-owned keyword field; callers cannot supply it. Listing writes invalidate the `ps:search:cache:v1:` Redis epoch. Search results expire after 30 seconds; Redis failures fall back to OpenSearch and are logged. OpenSearch failure makes readiness fail and search/index calls return `503`.
 
 ### Notification (PostgreSQL + queue)
 
@@ -80,6 +81,7 @@ Provider-specific IDs/status payloads may be stored only as controlled integrati
 ### Analytics (ClickHouse + S3)
 
 - Tables: `domain_events_raw`, `booking_daily`, `payment_daily`, `ride_daily`, ingestion checkpoints.
+- `domain_events_raw` appends event envelopes to a monthly-partitioned `ReplacingMergeTree` ordered by immutable `event_id`. Replayed IDs may leave duplicate raw rows until merges; report reads use `FINAL` to count one row per ID.
 - S3: raw event archive/backfill source.
 - Concerns: idempotent inserts, replay/backfill, schema evolution.
 

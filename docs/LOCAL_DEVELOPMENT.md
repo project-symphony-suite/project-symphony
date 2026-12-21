@@ -65,6 +65,9 @@ Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, and
 - Identity duplicate email and lowercase role inserts were rejected by unique and check constraints. Booking orphan property-unit and blank property inserts were rejected by foreign-key and check constraints. Payment orphan transaction and zero-amount intent inserts were rejected by foreign-key and check constraints.
 - The temporary migration test databases were dropped after the checks; service databases and Compose volumes were preserved.
 - API Gateway `npm run check` passed. Its Redis integration test verified that two gateway instances share an atomic rate-limit counter, return HTTP 429 at the limit, and allow requests again after TTL expiry.
+- Search Service `make check` passed with local OpenSearch and Redis. Its strict `listings_v1` mapping, document upsert/query, 30-second cache, and invalidation after update were exercised.
+- Analytics Service `make check` passed with local ClickHouse. The `domain_events_raw` table was created, a synthetic event was ingested twice, and `FINAL` report reads returned one event by ID.
+- PostgreSQL logical dump/restore and OpenSearch export/replay restore checks passed on disposable databases/indexes with synthetic records. The records matched after restore and all drill targets were removed; see [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
 
 ### Phase 2 verification snapshot (2026-12-20)
 
