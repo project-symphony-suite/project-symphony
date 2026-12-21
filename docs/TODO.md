@@ -488,7 +488,11 @@ ______________________________________________________________________
 
 ## Phase 4 — Database and Data Architecture
 
+**Phase status:** In Progress (approved by user 2026-12-21). Phase 4 remains open until each store is implemented and its documented verification passes. Phase 5 messaging and Phase 8 WebSockets are out of scope.
+
 ### Milestone 4.1 — Schema and Migration Standards
+
+**Status:** In Progress — shared standard and service migration commands are implemented; fresh-database execution remains unverified while the local database runtime is unavailable.
 
 - [ ] Task: Define migration tool/conventions per language/service.
   - Why: Reproducible schema evolution.
@@ -496,8 +500,12 @@ ______________________________________________________________________
   - Expected result: Migration commands/docs per service.
   - Verification: Fresh DB bootstrap works.
   - Learning: Schema lifecycle management.
+  - Implementation: dbmate v2.39.0, service-owned `db/migrations/`, timestamped SQL with up/down sections, PostgreSQL commands in Identity/Booking/Payment, and service-specific connection URLs. See `docs/DATABASE_MIGRATIONS.md`.
+  - Verification remaining: run all three migration commands against newly initialized local service databases and verify empty plus upgraded states.
 
 ### Milestone 4.2 — Transactional Data Models
+
+**Status:** In Progress — initial PostgreSQL migrations are authored in Identity, Booking, and Payment repositories; adapters and database-backed checks remain.
 
 - [ ] Task: Implement Identity/Booking/Payment schemas and migrations.
   - Why: Core source-of-truth data.
@@ -505,8 +513,12 @@ ______________________________________________________________________
   - Expected result: Normalized schemas, constraints, indexes.
   - Verification: migration tests; constraint tests.
   - Learning: ACID modeling, indexes, state machines.
+  - Scope: Identity users/credentials/roles/refresh tokens/audit; Booking properties/units/availability/bookings/guests/reservations/outbox; Payment intents/transactions/refunds/ledger/outbox/webhook inbox.
+  - Verification remaining: apply migrations to fresh databases; exercise uniqueness, foreign keys, checks, transactional state transitions, and repository behavior.
 
 ### Milestone 4.3 — Caching and Ephemeral Data
+
+**Status:** Not Started
 
 - [ ] Task: Implement Redis usage patterns (cache-aside, idempotency, rate-limit, geo).
   - Why: Performance and correctness.
@@ -514,8 +526,11 @@ ______________________________________________________________________
   - Expected result: Documented key patterns and TTLs.
   - Verification: tests for hit/miss/invalidation/idempotency.
   - Learning: Cache trade-offs and failure modes.
+  - Required coverage: cache-aside hit/miss/invalidation, idempotency replay/conflict/expiry, shared rate-limit atomicity, Location GEO freshness and TTL expiry, and failure behavior when Redis is unavailable.
 
 ### Milestone 4.4 — Search and Analytics Stores
+
+**Status:** Not Started
 
 - [ ] Task: Implement OpenSearch indexes and ClickHouse tables.
   - Why: Specialized read/analytics models.
@@ -523,8 +538,11 @@ ______________________________________________________________________
   - Expected result: Index/table mappings and ingestion.
   - Verification: query and ingestion tests.
   - Learning: Polyglot persistence.
+  - Required coverage: versioned OpenSearch mappings and idempotent upsert/query behavior; ClickHouse append/duplicate handling, schema, ingestion and representative query behavior.
 
 ### Milestone 4.5 — Backup/Restore Drill (Local)
+
+**Status:** Blocked until local PostgreSQL and OpenSearch are running.
 
 - [ ] Task: Perform local backup/restore drill for PostgreSQL and OpenSearch.
   - Why: Backups must be tested.
@@ -532,6 +550,7 @@ ______________________________________________________________________
   - Expected result: Documented restore procedure and evidence.
   - Verification: restored data matches expected state.
   - Learning: Recovery mechanics.
+  - Required evidence: create backups, restore into clean targets, compare representative records/documents, and record commands and results in the recovery documentation.
 
 ______________________________________________________________________
 

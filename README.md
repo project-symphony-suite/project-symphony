@@ -4,7 +4,7 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 
 ## Status
 
-**Phase:** Phase 3 service slices are implemented and pushed; Phase 4 database adapters, Phase 5 messaging, and Phase 8 WebSockets remain in their planned phases. Phase 2 was approved 2026-12-20. See `docs/TODO.md` and `docs/ROADMAP.md`.\
+**Phase:** Phase 3 service slices are implemented and pushed; Phase 4 is in progress. Phase 2 was approved 2026-12-20. See `docs/TODO.md` and `docs/ROADMAP.md`.\
 **Application code:** All nine independent service repositories have operational APIs, domain slices, local quality gates, and documented run commands. Provider/storage boundaries use simulator or in-memory adapters for Phase 3. Durable databases and messaging remain sequenced under Phases 4 and 5.
 
 ## Goals
@@ -43,6 +43,7 @@ This keeps service delivery independent while preserving a single source of trut
 - `docs/SERVICE_CATALOG.md` — service boundaries, ownership, APIs
 - `docs/TECHNOLOGY_DECISIONS.md` — technology selection matrix
 - `docs/DATA_ARCHITECTURE.md` — data ownership and storage decisions
+- `docs/DATABASE_MIGRATIONS.md` — shared SQL migration conventions and service commands
 - `docs/COMMUNICATION.md` — sync/async patterns and contracts
 - `docs/SECURITY.md` — security boundaries and controls
 - `docs/INFRASTRUCTURE.md` — local/cloud infrastructure design

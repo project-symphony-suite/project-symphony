@@ -54,6 +54,8 @@ The MinIO container uses the pinned `ghcr.io/netvark/minio` community mirror bec
 
 The first initialization creates `identity`, `booking`, and `payment` databases, each owned by its matching local role. The `symphony` bootstrap role is an admin for initialization only. Override the service passwords in untracked `.env`. The init script only runs on an empty data volume; `make infra-reset` reinitializes it. This local setup mirrors the database-per-service ownership model; production still requires individually scoped credentials, network policy, and managed secret storage.
 
+Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, and `PAYMENT_DATABASE_URL`; their local-only defaults are in `.env.example`. After the database engine is running and initialized, run `make migrate` from the relevant service repository. Migration commands and the pinned dbmate version are described in [DATABASE_MIGRATIONS.md](DATABASE_MIGRATIONS.md). The service migration command will not create a missing database.
+
 ## Troubleshooting and verification
 
 ### Phase 2 verification snapshot (2026-12-20)
