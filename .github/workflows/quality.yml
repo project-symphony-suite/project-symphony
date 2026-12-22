@@ -22,10 +22,12 @@ jobs:
           "$RUNNER_TEMP/tools/bin/pip" install ruff==0.17.8 mdformat==1.0.0 yamllint==1.38.0
           echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
           cd "$RUNNER_TEMP"
-          curl -fsSLO https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+          curl --retry 3 -fsSLO https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+          echo "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754  shellcheck-v0.12.0.linux.x86_64.tar.xz" | sha256sum -c -
           tar xf shellcheck-v0.12.0.linux.x86_64.tar.xz
           install shellcheck-v0.12.0/shellcheck tools/bin/
-          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl --retry 3 -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks_8.30.1_linux_x64.tar.gz" | sha256sum -c -
           tar xzf gitleaks_8.30.1_linux_x64.tar.gz gitleaks
           install gitleaks tools/bin/
       - run: make check
