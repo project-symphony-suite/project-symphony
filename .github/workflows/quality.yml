@@ -1,0 +1,32 @@
+name: Platform quality
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Required quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install platform tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install ruff==0.17.8 mdformat==1.0.0 yamllint==1.38.0
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+          tar xf shellcheck-v0.12.0.linux.x86_64.tar.xz
+          install shellcheck-v0.12.0/shellcheck tools/bin/
+          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          tar xzf gitleaks_8.30.1_linux_x64.tar.gz gitleaks
+          install gitleaks tools/bin/
+      - run: make check
+      - run: docker compose --profile core --profile full --profile observability config --quiet
