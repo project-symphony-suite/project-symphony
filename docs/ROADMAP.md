@@ -43,6 +43,8 @@ Data-platform adapters remain sequenced under Phase 4 (PostgreSQL, Redis, OpenSe
 - Redis caching/idempotency/geo patterns; OpenSearch indexing; ClickHouse ingestion tables.
 - Exit criteria: per-service DB ownership enforced; migrations reproducible; backup/restore drill locally.
 
+**Completed:** Service persistence adapters, migration bootstraps, Redis failure and expiry checks, OpenSearch and ClickHouse integration checks, and local recovery drills passed. See [TODO.md](TODO.md) and [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) for evidence. Phase 5 awaits approval and will use a pull request.
+
 ## Phase 5 — Messaging and Event-Driven Architecture
 
 **Goal:** Reliable async communication.

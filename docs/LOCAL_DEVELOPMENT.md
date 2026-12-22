@@ -58,7 +58,7 @@ Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, and
 
 ## Troubleshooting and verification
 
-### Phase 4 verification snapshot (2026-12-21)
+### Phase 4 verification snapshot
 
 - Docker Desktop 29.10.2 was started; the local Redis, OpenSearch, and ClickHouse containers reported healthy, and PostgreSQL accepted connections for migration checks.
 - dbmate 2.39.0 applied Identity, Booking, and Payment migrations to their service databases and to newly created temporary databases. Each clean bootstrap reported one applied migration and zero pending migrations.
@@ -68,6 +68,9 @@ Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, and
 - Search Service `make check` passed with local OpenSearch and Redis. Its strict `listings_v1` mapping, document upsert/query, 30-second cache, and invalidation after update were exercised.
 - Analytics Service `make check` passed with local ClickHouse. The `domain_events_raw` table was created, a synthetic event was ingested twice, and `FINAL` report reads returned one event by ID.
 - PostgreSQL logical dump/restore and OpenSearch export/replay restore checks passed on disposable databases/indexes with synthetic records. The records matched after restore and all drill targets were removed; see [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
+- Identity `make check` and `make test-integration` passed with PostgreSQL, including refresh rotation and revocation. Booking and Payment passed both commands with PostgreSQL and Redis, including concurrent idempotency, conflict, rollback and cache outage checks. Their packaged Java applications returned ready.
+- Booking and Payment each applied both migrations to a fresh temporary database with zero pending migrations. The temporary databases were removed.
+- Location and Matching passed their quality gates and live Redis tests, including presence expiry and atomic offer locks.
 
 ### Phase 2 verification snapshot (2026-12-20)
 

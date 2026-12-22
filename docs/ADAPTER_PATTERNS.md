@@ -52,7 +52,7 @@ trait LocationStore {
 }
 ```
 
-Location uses an `InMemoryLocationStore` implementation for the Phase 3 service slice. Redis GEO can implement the same capability after Phase 4 defines ownership and failure behavior.
+Location retains an `InMemoryLocationStore` for local domain tests and uses a Redis GEO adapter for persistent process-independent location lookup. Heartbeat TTLs bound freshness and stale members are removed from the GEO index.
 
 ## Example: Java
 
@@ -77,7 +77,7 @@ export interface EmailSender {
 ## Phase boundaries
 
 - Phase 3 uses in-memory adapters and simulators to establish service behavior and contracts.
-- Phase 4 defines per-service schemas and migration conventions before PostgreSQL, Redis, OpenSearch, or ClickHouse adapters are introduced.
+- Phase 4 defines per-service schemas and migration conventions and implements PostgreSQL, Redis, OpenSearch, and ClickHouse adapters.
 - Phase 5 defines Kafka and notification queue contracts before producers, consumers, or workers are introduced.
 - Phase 8 owns real-time WebSocket streaming behavior.
 

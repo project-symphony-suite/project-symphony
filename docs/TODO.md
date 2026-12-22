@@ -488,7 +488,7 @@ ______________________________________________________________________
 
 ## Phase 4 — Database and Data Architecture
 
-**Phase status:** In Progress (approved by user 2026-12-21). Phase 4 remains open until each store is implemented and its documented verification passes. Phase 5 messaging and Phase 8 WebSockets are out of scope.
+**Phase status:** Completed. All Phase 4 stores and local recovery procedures have been implemented and verified. Phase 5 requires user approval and a pull request; Phase 8 WebSockets remain outside this phase.
 
 ### Milestone 4.1 — Schema and Migration Standards
 
@@ -520,9 +520,9 @@ ______________________________________________________________________
 
 ### Milestone 4.3 — Caching and Ephemeral Data
 
-**Status:** In Progress — API Gateway and Location patterns are verified; Search cache-aside is also complete. Identity, Booking/Payment idempotency, and Matching ephemeral state remain open.
+**Status:** Completed — all required Redis patterns and service persistence checks passed.
 
-- [ ] Task: Implement Redis usage patterns (cache-aside, idempotency, rate-limit, geo).
+- [x] Task: Implement Redis usage patterns (cache-aside, idempotency, rate-limit, geo).
   - Why: Performance and correctness.
   - Depends on: 4.1.
   - Expected result: Documented key patterns and TTLs.
@@ -531,7 +531,9 @@ ______________________________________________________________________
   - Required coverage: cache-aside hit/miss/invalidation, idempotency replay/conflict/expiry, shared rate-limit atomicity, Location GEO freshness and TTL expiry, and failure behavior when Redis is unavailable.
   - Implemented: API Gateway Redis rate-limit store under `ps:api-gateway:rate-limit:`; limits are shared across instances, 60 second window by default, readiness checks Redis, and Redis errors fail closed. A local integration test verifies shared counters and TTL expiry.
   - Implemented: Search cache-aside uses versioned `ps:search:cache:v1:` Redis keys, a 30-second TTL, epoch invalidation after index writes, and index fallback when cache operations fail. Location uses Redis GEO plus per-driver heartbeat TTL and stale-member cleanup. Both have live Redis integration tests.
-  - Remaining: Identity token lifecycle, durable Booking/Payment idempotency behavior, Matching ephemeral offer/lock state, and failure/replay/expiry tests for each remaining pattern.
+  - Identity persists hashed refresh tokens in PostgreSQL with rotation and revocation; access tokens expire after 15 minutes and refresh tokens after 30 days. Refresh replay is rejected. Existing access tokens remain valid until expiry after logout. Commit `b1cc2be` pushed.
+  - Booking and Payment persist idempotency results and request fingerprints in their own PostgreSQL transactions. Redis caches results for 300 seconds and falls back to PostgreSQL on failure. Replay, conflict, concurrent requests, expiry, rollback and Redis outage were verified. Booking commits `6e577cd`, `d5787c4`, `24155ce`; Payment commits `1ccf224`, `5348db5`, `40f029b` pushed.
+  - Matching uses expiring Redis ride state and atomic offer/driver locks (five-minute rides, 30-second locks). Live tests cover concurrent clients and expiry. Commit `dd8decf` pushed. Location commit `0a71b6a` and Search commit `0daf1d3` pushed.
   - Verification: API Gateway `npm run check` passed with Node 22.14.0; the Redis integration test confirms atomic shared counting across two instances, 429 enforcement, and expiry. Commit `6686687` pushed.
 
 ### Milestone 4.4 — Search and Analytics Stores

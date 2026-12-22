@@ -24,7 +24,7 @@
 
 ### Identity (PostgreSQL)
 
-- Tables (planned): `users`, `user_credentials`, `roles`, `user_roles`, `refresh_tokens`, `auth_audit_events`.
+- Tables: `users`, `user_credentials`, `roles`, `user_roles`, `refresh_tokens`, `auth_audit_events`.
 - Concerns: unique email/phone constraints, password hash storage, token rotation, auditability.
 - PII: synthetic only; still treated with production discipline (encryption/masking/log redaction).
 
@@ -32,7 +32,7 @@
 
 - Tables: `properties`, `property_units`, `availability_slots`, `bookings`, `booking_guests`, `inventory_reservations`, `booking_outbox`.
 - Concerns: availability conflicts, idempotent booking creation, state machine (`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED`, `FAILED`).
-- Transactions: booking + inventory reservation + outbox record in one local transaction.
+- The current transaction stores the pending booking and its idempotency result. Inventory reservation and outbox coordination remain scheduled for later phases.
 
 ### Payment (PostgreSQL)
 
@@ -57,9 +57,10 @@
 - Prefix every key with `ps:<service>:` so local services and environments cannot collide. Do not include raw email, phone, access tokens, or other PII in key names.
 - Gateway rate-limit counters use an atomic increment with a 60-second expiry and `ps:api-gateway:rate-limit:` namespace. Redis is authoritative for the shared counter; a store failure rejects the request and makes gateway readiness fail.
 - Cache-aside values must have a documented TTL, explicit invalidation trigger, and source-of-truth fallback. Cache keys include a schema/version segment so a changed payload can be invalidated without scanning unrelated services.
-- Booking and Payment idempotency records remain durable in their service PostgreSQL database. Redis may accelerate lookups, but it cannot decide whether a payment or booking operation is new after an eviction or restart.
+- Booking and Payment store idempotency results and request fingerprints in `idempotency_records` in their respective PostgreSQL databases. Redis caches committed results for 300 seconds; a miss or outage falls back to PostgreSQL.
+- Identity stores hashed refresh tokens in PostgreSQL and rotates them on use. Refresh tokens expire after 30 days; access tokens expire after 15 minutes.
 - Location positions are freshness-bounded and ephemeral. Presence expires after a short heartbeat window; the GEO index must periodically remove members whose presence key has expired.
-- Matching offers and locks use unique operation IDs, atomic Redis commands, and short TTLs. Expiry is part of their state machine, not a substitute for durable booking or payment state.
+- Matching uses five-minute Redis ride state and atomic offer and driver locks with 30-second expiry. Expiry is part of the state machine; durable booking and payment data stays in PostgreSQL.
 - Redis values must not become the only copy of durable domain data. Every service documents behavior during Redis outage and recovery.
 
 ### Search (OpenSearch)
