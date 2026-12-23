@@ -650,6 +650,14 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
+## Phase 6.1 — Engineering Quality Hardening
+
+This cross-service phase is separate from the Booking and Payment milestone above.
+
+- [x] Verify strict PR rules and the GitHub Actions source for `Required quality` across all ten default branches.
+- [x] Document [runtime failure prevention](RUNTIME_SAFETY.md), including coverage limits and deliberate failure probes.
+- [ ] Verify every Phase 6.1 PR against its latest commit and current base before owner review and merge.
+
 ## Phase 7 — Security Architecture
 
 ### Milestone 7.1 — Authentication & Authorization

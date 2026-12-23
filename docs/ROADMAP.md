@@ -65,6 +65,10 @@ The [event catalog](../contracts/events/README.md) defines two event streams and
 
 The [Phase 6 drill](SAGA.md) covers offline recovery, duplicate submissions, declines, expiry and authorization reversal. Changes are proposed in separate PRs for owner review.
 
+## Phase 6.1 — Engineering Quality Hardening
+
+Extend the required PR check with language-specific analysis, coverage thresholds and failure-path tests. See [runtime safety](RUNTIME_SAFETY.md) for the verification procedure and remaining risks.
+
 ## Phase 7 — Security Architecture
 
 **Goal:** Secure-by-default system.
