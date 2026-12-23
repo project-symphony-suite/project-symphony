@@ -650,6 +650,26 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
+## Phase 6.1 — Engineering Quality Hardening
+
+This cross-service phase is separate from the Booking and Payment milestone above.
+
+- [x] Verify strict PR rules and the GitHub Actions source for `Required quality` across all ten default branches.
+- [x] Document [runtime failure prevention](RUNTIME_SAFETY.md), including coverage limits and deliberate failure probes.
+- [x] Verify the required check on all ten Phase 6.1 PRs. Require it on the five stacked Phase 6 branches as well as the default branches.
+- [x] Confirm that disposable examples fail analysis for null dereferences, unknown names, forgotten awaits, promise chains and unchecked unwraps. Rerun the Booking and Payment recovery drill.
+- [ ] Before merging remaining Phase 6 PRs, verify green CI and **strictly over 95%** for both lines and branches in each repository. The baseline CI thresholds alone are insufficient.
+
+Observed local coverage after hardening:
+
+| Phase 6 repository | Lines | Branches |
+| --- | --- | --- |
+| Booking | 84.25% | 78.72% |
+| Payment | 88.38% | 78.25% |
+| Search | 87.86% | 79.69% |
+| Analytics | 89.97% | 78.26% |
+| Notification | 82.88% | 88.80% |
+
 ## Phase 7 — Security Architecture
 
 ### Milestone 7.1 — Authentication & Authorization

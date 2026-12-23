@@ -7,7 +7,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -85,7 +85,7 @@ def wait_for(label: str, condition: Callable[[], bool], seconds: int = 45) -> No
 
 
 @contextmanager
-def service(name: str, **settings: str) -> Iterator[str]:
+def service(name: str, **settings: str) -> Generator[str, None, None]:
     http = port()
     env = {
         k: v
@@ -117,7 +117,7 @@ def service(name: str, **settings: str) -> Iterator[str]:
             if process.poll() is not None:
                 raise RuntimeError(f"{name} exited")
             with urllib.request.urlopen(host + "/ready", timeout=2) as response:
-                return response.status == 200
+                return int(response.status) == 200
 
         wait_for(name + " readiness", ready)
         yield host
@@ -138,9 +138,19 @@ def post(endpoint: str, data: dict[str, str], key: str) -> tuple[int, bytes]:
     )
     try:
         with urllib.request.urlopen(request, timeout=12) as response:
-            return response.status, response.read()
+            return int(response.status), bytes(response.read())
     except urllib.error.HTTPError as error:
-        return error.code, error.read()
+        with error:
+            return error.code, error.read()
+
+
+def booking_id(body: bytes) -> UUID:
+    document: object = json.loads(body)
+    match document:
+        case {"id": str(identifier)}:
+            return UUID(identifier)
+        case _:
+            raise ValueError("Expected a booking object with a UUID id")
 
 
 def reserve(host: str, contention: bool = False) -> tuple[UUID, UUID]:
@@ -161,10 +171,14 @@ def reserve(host: str, contention: bool = False) -> tuple[UUID, UUID]:
         "checkOut": "2031-01-03",
     }
     endpoint = host + "/v1/bookings"
+
+    def submit(_: int) -> tuple[int, bytes]:
+        return post(endpoint, data, str(key))
+
     with ThreadPoolExecutor(4) as pool:
-        replies = list(pool.map(lambda _: post(endpoint, data, str(key)), range(4)))
+        replies = list(pool.map(submit, range(4)))
     assert len(set(replies)) == 1 and replies[0][0] == 201, replies
-    booking = UUID(json.loads(replies[0][1])["id"])
+    booking = booking_id(replies[0][1])
     assert post(endpoint, {**data, "checkOut": "2031-01-02"}, str(key))[0] == 409
     if contention:
         assert post(endpoint, data, str(uuid4()))[0] == 409

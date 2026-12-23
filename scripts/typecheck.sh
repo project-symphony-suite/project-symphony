@@ -4,15 +4,8 @@ set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 
-status=0
-info "Type/static checks (platform baseline)"
-if [[ -n "$(git ls-files '*.py')" ]]; then
-  require_cmd ruff "install with: uv tool install ruff"
-  ruff check --select=ANN,TC . || status=1
-else
-  ok "No Python files for type/static checks (service repos will enforce strict type checks per language)."
-fi
-
-# Shell scripts: shellcheck already covers static analysis in lint; keep explicit.
-ok "Type/static check stage complete (service-level strict typecheck activates when services are added)."
-exit $status
+require_cmd uv "install uv 0.12.8"
+ruff check --select=ANN,TC .
+uv run --locked mypy scripts tests
+uv run --locked pyright
+ok "Python type checks passed"

@@ -68,6 +68,8 @@ This keeps service delivery independent while preserving a single source of trut
 
 ## Local Quality Commands
 
+For the [runtime safety checks](docs/RUNTIME_SAFETY.md), install uv 0.12.8 and use Node.js 22 for Pyright. Run `uv sync --locked` to reproduce the Python environment.
+
 The platform repo has local quality gates configured (Phase 2.1.2); checks require the documented tools to be installed. Use these commands from the repo root:
 
 ```bash

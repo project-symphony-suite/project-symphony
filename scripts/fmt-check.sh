@@ -18,10 +18,7 @@ fi
 info "Checking Markdown formatting (mdformat)"
 md_files=$(git ls-files '*.md')
 if [[ -n "$md_files" ]]; then
-  # mdformat --check returns non-zero on drift
-  # Use docs + root markdown; ignore none.
-  # shellcheck disable=SC2086
-  mdformat --check $md_files || status=1
+  git ls-files -z '*.md' | xargs -0 mdformat --check || status=1
 else
   ok "No Markdown files."
 fi
