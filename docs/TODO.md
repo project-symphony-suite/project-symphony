@@ -616,32 +616,37 @@ ______________________________________________________________________
 
 ## Phase 6 — Distributed Transactions and Consistency
 
+**Phase status:** Implemented and verified locally. Pull requests await review and merge by the owner. See the [reproducible drill and consistency review](SAGA.md).
+
 ### Milestone 6.1 — Booking-Payment Saga
 
-- [ ] Task: Implement booking creation + payment authorization saga.
+- [x] Task: Implement booking creation + payment authorization saga.
   - Why: Core distributed workflow.
   - Depends on: Phases 4-5.
   - Expected result: Confirm/cancel/expire flows work across services.
   - Verification: integration tests for success/failure/timeout.
   - Learning: Sagas and compensating actions.
+  - Evidence: The two-night drill confirmed after Payment recovered, cancelled on decline, and expired before a delayed authorization. Compensation restored both slots and balanced the authorization ledger.
 
 ### Milestone 6.2 — Idempotency and Concurrency
 
-- [ ] Task: Implement idempotency keys and concurrency controls.
+- [x] Task: Implement idempotency keys and concurrency controls.
   - Why: Prevent duplicate bookings/payments.
   - Depends on: 6.1.
   - Expected result: Safe retries and conflict handling.
   - Verification: concurrent request tests; duplicate submission tests.
   - Learning: Distributed correctness.
+  - Evidence: Four simultaneous same-key submissions returned identical results. A different payload and a competing hold returned 409. Repeated cancellation reversed the authorization once.
 
 ### Milestone 6.3 — Consistency Demonstrations
 
-- [ ] Task: Document and demonstrate CAP/PACELC/2PC-vs-saga trade-offs.
+- [x] Task: Document and demonstrate CAP/PACELC/2PC-vs-saga trade-offs.
   - Why: Understand theory behind implementation.
   - Depends on: 6.1.
   - Expected result: Written analysis + practical demo.
   - Verification: learning review.
   - Learning: Consistency models.
+  - Evidence: The offline Payment exercise demonstrates the pending state and recovery. The review compares locking, stale projections, coordinator failure after prepare and asynchronous compensation.
 
 ______________________________________________________________________
 
