@@ -164,3 +164,11 @@ Exceptions are rare and temporary.
 - [ ] Dependency scanning for service repos (activated when dependency manifests exist).
 - [ ] Service command contracts implemented in each service repo.
 - [ ] CI workflows reusing same commands (Phase 12).
+
+## Required pull requests before Phase 5
+
+The suite moves PR validation forward from Phase 12. Use feature branches in each affected repository. Direct pushes to the default branch are prohibited. Each PR must pass the GitHub Actions job `Required quality` against the current base before merge. Resolve review conversations and rerun checks after changes. Keep hooks enabled.
+
+Import [the branch ruleset](../.github/required-quality.json) in each repository under Settings → Rulesets. Confirm active enforcement, default branch targeting, no bypass actors, no force pushes or deletion, required pull requests and strict status checks sourced from GitHub Actions. Verify the required job on the latest PR commit. A workflow file alone does not enforce merge policy.
+
+The platform runs `make check` and validates all Compose profiles. Service gates include integration tests even when their local check target runs them separately. Use disposable dependencies. Review changes to workflow definitions and check commands as carefully as service code.
