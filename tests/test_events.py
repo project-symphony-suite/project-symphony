@@ -4,11 +4,16 @@ import json
 from pathlib import Path
 
 import pytest
-from jsonschema import Draft202012Validator, FormatChecker, ValidationError
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError, validate
 
 ROOT = Path(__file__).resolve().parents[1] / "contracts/events"
 SCHEMA = json.loads((ROOT / "domain-v1.schema.json").read_text())
-VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+
+
+def check_event(event: object) -> None:
+    validate(event, SCHEMA, cls=Draft202012Validator, format_checker=FormatChecker())
+
+
 EXAMPLES = sorted((ROOT / "examples").glob("*.json"))
 
 
@@ -25,19 +30,19 @@ def test_catalog() -> None:
 @pytest.mark.parametrize("path", EXAMPLES)
 def test_event(path: Path) -> None:
     event = json.loads(path.read_text())
-    VALIDATOR.validate(event)
+    check_event(event)
     assert path.stem == event["event_type"]
     assert event["aggregate_id"] == event["payload"][event["aggregate_type"] + "_id"]
     assert event["correlation_id"] == event["payload"]["booking_id"]
-    VALIDATOR.validate({**event, "extension": True})
+    check_event({**event, "extension": True})
     for field in SCHEMA["required"]:
         with pytest.raises(ValidationError):
-            VALIDATOR.validate({k: v for k, v in event.items() if k != field})
+            check_event({k: v for k, v in event.items() if k != field})
     for field in event["payload"]:
         payload = event["payload"].copy()
         del payload[field]
         with pytest.raises(ValidationError):
-            VALIDATOR.validate({**event, "payload": payload})
+            check_event({**event, "payload": payload})
     for change in (
         {"occurred_at": "yesterday"},
         {"event_id": "invalid"},
@@ -46,7 +51,7 @@ def test_event(path: Path) -> None:
         {"event_type": "booking.unknown"},
     ):
         with pytest.raises(ValidationError):
-            VALIDATOR.validate({**event, **change})
+            check_event({**event, **change})
 
 
 def test_legacy_creation_is_valid_but_partial_payment_instructions_are_not() -> None:
@@ -55,14 +60,14 @@ def test_legacy_creation_is_valid_but_partial_payment_instructions_are_not() -> 
         del event["payload"][field]
         if field != "expires_at":
             with pytest.raises(ValidationError):
-                VALIDATOR.validate(event)
-    VALIDATOR.validate(event)
+                check_event(event)
+    check_event(event)
 
 
 def test_cancellation_after_confirmation_requires_payment_reference() -> None:
     event = json.loads((ROOT / "examples/booking.cancelled.json").read_text())
     event["payload"]["revision"] = 3
     with pytest.raises(ValidationError):
-        VALIDATOR.validate(event)
+        check_event(event)
     event["payload"]["payment_id"] = event["event_id"]
-    VALIDATOR.validate(event)
+    check_event(event)
