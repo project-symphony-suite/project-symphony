@@ -488,7 +488,7 @@ ______________________________________________________________________
 
 ## Phase 4 — Database and Data Architecture
 
-**Phase status:** Completed. All Phase 4 stores and local recovery procedures have been implemented and verified. Phase 5 requires user approval and a pull request; Phase 8 WebSockets remain outside this phase.
+**Phase status:** Completed. All Phase 4 stores and local recovery procedures have been implemented and verified. Phase 5 was approved with mandatory pull requests; Phase 8 WebSockets remain outside this phase.
 
 ### Milestone 4.1 — Schema and Migration Standards
 
@@ -568,14 +568,17 @@ ______________________________________________________________________
 
 ## Phase 5 — Messaging and Event-Driven Architecture
 
+**Phase status:** In progress. The ten prerequisite quality PRs passed and merged through protected branches. Every affected repository uses a separate Phase 5 PR.
+
 ### Milestone 5.1 — Kafka Foundations
 
-- [ ] Task: Define topic naming, partitions, retention, and event envelope.
+- [x] Task: Define topic naming, partitions, retention, and event envelope.
   - Why: Consistent event backbone.
   - Depends on: Phase 4.
   - Expected result: Topic/catalog spec in contracts/events.
   - Verification: schema lint/checklist.
   - Learning: Event log design.
+  - Evidence: [v1 schema and examples](../contracts/events/README.md), ADR-0011, five schema tests and five verified local topics. Three partitions enable group parallelism. Ordering is scoped to a partition, and replay requires stable IDs.
 
 ### Milestone 5.2 — Transactional Outbox
 
@@ -787,7 +790,8 @@ ______________________________________________________________________
 
 ### Milestone 12.1 — CI Pipelines
 
-- [ ] Task: Implement GitHub Actions for lint/type/test/build/scan.
+- [x] Task: Implement GitHub Actions for lint/type/test/build/scan.
+  - Delivered before Phase 5 at user request. All ten GitHub quality workflows passed. Active default branch rules require PRs and up-to-date checks with no bypass actors.
   - Why: Enforce standards automatically.
   - Depends on: Phase 3 standards.
   - Expected result: PR/push quality gates.

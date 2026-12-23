@@ -80,3 +80,7 @@ infra-check: ## Validate Compose/configs and check running dependency health
 
 infra-reset: ## Remove local Compose services and all their named data volumes
 	@docker compose --profile core --profile full --profile observability down --volumes --remove-orphans
+
+.PHONY: topics
+topics: ## Ensure Kafka v1 event and dead-letter topics in local Compose
+	@bash scripts/ensure-topics.sh
