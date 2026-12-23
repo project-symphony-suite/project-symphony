@@ -1,0 +1,17 @@
+{
+  "event_id": "4f80d716-9ded-48d3-b81a-000000000003",
+  "event_type": "payment.authorized",
+  "event_version": 1,
+  "occurred_at": "2030-01-01T00:00:03Z",
+  "producer": "payment-service",
+  "aggregate_type": "payment",
+  "aggregate_id": "4f80d716-9ded-48d3-b81a-000000000008",
+  "correlation_id": "4f80d716-9ded-48d3-b81a-000000000005",
+  "payload": {
+    "booking_id": "4f80d716-9ded-48d3-b81a-000000000005",
+    "customer_user_id": "4f80d716-9ded-48d3-b81a-000000000006",
+    "payment_id": "4f80d716-9ded-48d3-b81a-000000000008",
+    "amount_minor": 1250,
+    "currency": "USD"
+  }
+}

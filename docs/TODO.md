@@ -309,7 +309,7 @@ ______________________________________________________________________
 
 ### Milestone 3.0 — Cross-Service Standards
 
-**Status:** Local quality toolchains and service command contracts are complete. Port/interface plus in-memory adapter implementations now exist in Go, Java, TypeScript, Python, and Rust, with the pattern documented for reuse. CI workflows remain in Phase 12, where CI/CD is introduced.
+**Status:** Local quality toolchains and service command contracts are complete. Port/interface plus in-memory adapter implementations now exist in Go, Java, TypeScript, Python, and Rust, with the pattern documented for reuse. The PR workflows originally planned for Phase 12 shipped before Phase 5.
 **Depends on:** Phase 2 (including Epic 2.1.2 local quality enforcement).
 
 - [x] Task: Apply and verify per-language quality toolchains and CI-ready command templates for first services.
@@ -317,7 +317,7 @@ ______________________________________________________________________
   - Why: Enforce constitution standards consistently from the first line of service code.
   - Depends on: Phase 2, Epic 2.1.2.
   - Expected result: Lint/format/type/test/build commands per service; local hooks pass; same commands reusable in CI.
-  - Verification: Local command contracts, hooks, scans, and Docker builds passed for all nine service repos. Service checks reuse the documented command contract; CI workflow implementation is scheduled for Phase 12.
+  - Verification: Local command contracts, hooks, scans, and Docker builds passed for all nine service repos. Service checks reuse the documented command contract; The same commands now run on pull requests.
   - Learning: Polyglot quality enforcement.
 
 - [x] Subtask: Establish and verify local quality commands, hooks, dependency/secret scans, and container builds for the nine operational scaffolds.
@@ -381,9 +381,9 @@ ______________________________________________________________________
     - [x] Fastify decision and setup (Fastify 5 is pinned in `package.json`; no additional ADR was needed).
     - [x] Request validation/error handling (bounded JSON schemas and normalized client errors).
     - [x] Auth middleware (JWT verification; Identity bearer token is forwarded to the profile endpoint).
-    - [ ] Rate limiting with Redis (Phase 4; current configured limiter is process-local).
+    - [x] Rate limiting with Redis (Phase 4, shared atomic counters).
     - [x] Proxy/routing to identity, JWT verification, request validation, and bounded upstream timeout.
-  - Scaffold note: Fastify is selected and configured. Auth routes proxy to Identity; authenticated profile requests verify the JWT and then forward the bearer token to Identity. Redis-backed shared limits remain Phase 4.
+  - Scaffold note: Fastify is selected and configured. Auth routes proxy to Identity; authenticated profile requests verify the JWT and then forward the bearer token to Identity. Redis-backed shared limits shipped in Phase 4.
   - Repository: [`project-symphony-suite/api-gateway`](https://github.com/project-symphony-suite/api-gateway); commits `cf693aa`, `18f6423`, `bd73acc`, `9a6334a`, `63ea3c6`.
 
 ### Milestone 3.3 — Booking Service (Java/Kotlin)
@@ -398,7 +398,7 @@ ______________________________________________________________________
     - [x] Build tool (Gradle/Maven) decision: Maven 3.10.3; Java 21 is selected in [ADR-0010](adr/0010-jvm-service-toolchain.md).
     - [x] Health/metrics/config.
     - [x] Domain model for Booking/Inventory state machine (Phase 3 in-memory booking lifecycle).
-    - [ ] PostgreSQL integration.
+    - [x] PostgreSQL integration.
   - Repository: [`project-symphony-suite/booking-service`](https://github.com/project-symphony-suite/booking-service); commits `ba6dd8a`, `61c3ce5`, `cb243fc`, `4606ad1`, `bb54297`.
 
 ### Milestone 3.4 — Payment Service (Java/Kotlin)
@@ -426,7 +426,7 @@ ______________________________________________________________________
   - Verification: Ruff, strict mypy, unit/integration tests, package build, pip-audit, and Gitleaks pass. OpenSearch connectivity is deferred to Phase 4; pyright was not added because strict mypy is the selected checker.
   - Learning: Typed Python service boundaries.
   - [x] In-memory listing index, validation, text search, city filter, deterministic ranking, and tests.
-  - [ ] OpenSearch client and persistent indexing adapter (Phase 4).
+  - [x] OpenSearch client and persistent indexing adapter (Phase 4).
   - [x] Operational app, config validation, health/readiness/metrics, structured request logs, tests, container, and local quality gates.
   - Repository: [`project-symphony-suite/search-service`](https://github.com/project-symphony-suite/search-service); commits `e55d250`, `5bca908`, `194bfa1`.
 
@@ -439,7 +439,7 @@ ______________________________________________________________________
   - Verification: `make check` (format, clippy, type/compile, tests, build, cargo-audit, Gitleaks) passes; HTTP update/nearby flow was exercised. The original scaffold Docker image built; Docker Desktop is unavailable for a post-slice image rebuild.
   - Learning: Rust service design, ownership, explicit errors.
   - [x] In-memory location updates and radius-limited nearby queries using Haversine distance.
-  - [ ] Redis GEO updates and persistent ephemeral location storage (Phase 4).
+  - [x] Redis GEO updates and persistent ephemeral location storage (Phase 4).
   - [ ] WebSocket location flow (Phase 8 real-time milestone).
   - Repository: [`project-symphony-suite/location-service`](https://github.com/project-symphony-suite/location-service); commits `72e8642`, `09f511a`, `6028d48`, `a758485`.
 
@@ -468,7 +468,7 @@ ______________________________________________________________________
     - [x] Ensure no provider SDK/types leak into domain/use cases.
     - [x] Add port contract tests for adapter swappability.
     - [x] HTTP delivery flow calls provider-neutral ports and returns simulator receipts.
-    - [ ] Queue/worker workflow and real provider configuration (Phase 5).
+    - [x] Queue/worker workflow with simulator configuration (Phase 5). Real provider credentials and live delivery remain outside the simulator-only lab.
   - Repository: [`project-symphony-suite/notification-service`](https://github.com/project-symphony-suite/notification-service); commits `95ce451`, `8755781`.
 
 ### Milestone 3.9 — Analytics Service (Python)
@@ -477,10 +477,10 @@ ______________________________________________________________________
   - Why: Event-driven reporting.
   - Depends on: 3.0.
   - Expected result: Runnable service with ClickHouse connectivity.
-  - Verification: `make check` passes (Ruff, mypy, tests, coverage above the 80% gate, integration test, package build, pip-audit, Gitleaks). ClickHouse/Kafka integrations remain deferred to Phases 4/5.
+  - Verification: `make check` passes (Ruff, mypy, tests, coverage above the 80% gate, integration test, package build, pip-audit, Gitleaks). ClickHouse and Kafka integrations shipped in Phases 4 and 5 respectively.
   - Learning: Analytical ingestion patterns remain pending until event and storage decisions are implemented.
   - [x] Synthetic event ingestion envelope and in-memory event count reports.
-  - [ ] ClickHouse adapter (Phase 4) and Kafka ingestion/consumer (Phase 5).
+  - [x] ClickHouse adapter (Phase 4) and Kafka ingestion/consumer (Phase 5).
   - [x] Operational app, config validation, health/readiness/metrics, structured request logs, tests, container, and local quality gates.
   - Repository: [`project-symphony-suite/analytics-service`](https://github.com/project-symphony-suite/analytics-service); commits `3b3ef17`, `4995c05`, `113b2a9`, `c21fdaa`.
 
@@ -488,7 +488,7 @@ ______________________________________________________________________
 
 ## Phase 4 — Database and Data Architecture
 
-**Phase status:** Completed. All Phase 4 stores and local recovery procedures have been implemented and verified. Phase 5 requires user approval and a pull request; Phase 8 WebSockets remain outside this phase.
+**Phase status:** Completed. All Phase 4 stores and local recovery procedures have been implemented and verified. Phase 5 was approved with mandatory pull requests; Phase 8 WebSockets remain outside this phase.
 
 ### Milestone 4.1 — Schema and Migration Standards
 
@@ -568,41 +568,49 @@ ______________________________________________________________________
 
 ## Phase 5 — Messaging and Event-Driven Architecture
 
+**Phase status:** Completed. The ten prerequisite quality PRs passed and merged through protected branches. All five service changes passed their GitHub checks and merged through separate PRs.
+
+[Platform](https://github.com/project-symphony-suite/project-symphony/pull/2) · [Booking](https://github.com/project-symphony-suite/booking-service/pull/2) · [Payment](https://github.com/project-symphony-suite/payment-service/pull/2) · [Search](https://github.com/project-symphony-suite/search-service/pull/2) · [Analytics](https://github.com/project-symphony-suite/analytics-service/pull/2) · [Notification](https://github.com/project-symphony-suite/notification-service/pull/2)
+
 ### Milestone 5.1 — Kafka Foundations
 
-- [ ] Task: Define topic naming, partitions, retention, and event envelope.
+- [x] Task: Define topic naming, partitions, retention, and event envelope.
   - Why: Consistent event backbone.
   - Depends on: Phase 4.
   - Expected result: Topic/catalog spec in contracts/events.
   - Verification: schema lint/checklist.
   - Learning: Event log design.
+  - Evidence: [v1 schema and examples](../contracts/events/README.md), ADR-0011, five schema tests and five verified local topics. Three partitions enable group parallelism. Ordering is scoped to a partition, and replay requires stable IDs.
 
 ### Milestone 5.2 — Transactional Outbox
 
-- [ ] Task: Implement outbox in Booking and Payment.
+- [x] Task: Implement outbox in Booking and Payment.
   - Why: Reliable event publication.
   - Depends on: 5.1.
   - Expected result: DB change + event publication are consistent.
   - Verification: failure injection shows no lost/phantom events.
   - Learning: Outbox pattern.
+  - Evidence: Booking and Payment integration probes rolled back a database write, injected a failed publish and crashed after broker acknowledgement. The retried record retained its event ID. The relay locks the earliest pending event per aggregate to preserve order.
 
 ### Milestone 5.3 — Consumers and Idempotency
 
-- [ ] Task: Implement Search/Notification/Analytics consumers.
+- [x] Task: Implement Search/Notification/Analytics consumers.
   - Why: Async fan-out and read models.
   - Depends on: 5.2.
   - Expected result: Events consumed idempotently.
   - Verification: duplicate-event test causes no double side effects.
   - Learning: At-least-once delivery handling.
+  - Evidence: Search rejected stale revisions, Analytics deduplicated immutable IDs and Notification used an inbox key. The [live drill](LOCAL_DEVELOPMENT.md#phase-5-messaging-verification) produced four schema-valid events and four single-attempt simulated deliveries.
 
 ### Milestone 5.4 — Retries, DLQ, and Queue Workflows
 
-- [ ] Task: Implement retry/backoff/DLQ for consumers and notification dispatch queue.
+- [x] Task: Implement retry/backoff/DLQ for consumers and notification dispatch queue.
   - Why: Handle transient/permanent failures safely.
   - Depends on: 5.3.
   - Expected result: Poison messages land in DLQ; transient failures retry.
   - Verification: fault injection tests.
   - Learning: Operational messaging patterns.
+  - Evidence: Kafka poison records reached group-specific dead-letter topics. RabbitMQ integration exercised transient recovery and permanent failure. Retry delays prevent hot loops. See [ADR-0011](adr/0011-event-delivery.md).
 
 ______________________________________________________________________
 
@@ -787,7 +795,8 @@ ______________________________________________________________________
 
 ### Milestone 12.1 — CI Pipelines
 
-- [ ] Task: Implement GitHub Actions for lint/type/test/build/scan.
+- [x] Task: Implement GitHub Actions for lint/type/test/build/scan.
+  - Delivered before Phase 5 at user request. All ten GitHub quality workflows passed. Active default branch rules require PRs and up-to-date checks with no bypass actors.
   - Why: Enforce standards automatically.
   - Depends on: Phase 3 standards.
   - Expected result: PR/push quality gates.

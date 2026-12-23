@@ -1,0 +1,9 @@
+[project]
+name = "symphony-contract-checks"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "jsonschema[format-nongpl]==4.25.1",
+    "pip-audit==2.10.1",
+    "pytest>=9.0.3",
+]

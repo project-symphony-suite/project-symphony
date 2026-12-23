@@ -32,7 +32,7 @@
 
 - Tables: `properties`, `property_units`, `availability_slots`, `bookings`, `booking_guests`, `inventory_reservations`, `booking_outbox`.
 - Concerns: availability conflicts, idempotent booking creation, state machine (`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED`, `FAILED`).
-- The current transaction stores the pending booking and its idempotency result. Inventory reservation and outbox coordination remain scheduled for later phases.
+- The current transaction stores the pending booking, its idempotency result and the creation event. Cancellation writes its own event. Inventory reservation remains part of the Phase 6 workflow.
 
 ### Payment (PostgreSQL)
 
@@ -69,10 +69,12 @@
 - Concerns: denormalized read models, idempotent indexing, versioned index mappings, reindex strategy.
 - `listings_v1` uses strict versioned mappings and document-ID upserts. `city_normalized` is an adapter-owned keyword field; callers cannot supply it. Listing writes invalidate the `ps:search:cache:v1:` Redis epoch. Search results expire after 30 seconds; Redis failures fall back to OpenSearch and are logged. OpenSearch failure makes readiness fail and search/index calls return `503`.
 
+The Kafka worker projects booking states into `booking_state_v1` by booking ID. External revisions prevent a delayed creation event from overwriting cancellation. Listing inventory is independent of this projection.
+
 ### Notification (PostgreSQL + queue)
 
-- Tables: `notifications`, `notification_attempts`, `notification_templates`, `user_notification_preferences`, `notification_inbox_processed`.
-- Queue: RabbitMQ/Redis Streams for dispatch/retry.
+- The `notifications` primary key is the event ID. Each row serves as an inbox record and dispatch job. `notification_attempts` records each attempt. Templates and preferences remain future extensions.
+- RabbitMQ carries persistent dispatch jobs. PostgreSQL schedules retries and tracks terminal outcomes.
 - Concerns: dedupe, retry/backoff, DLQ, provider simulator outcomes.
 
 ### External Integration Data Rule
@@ -103,7 +105,7 @@ Provider-specific IDs/status payloads may be stored only as controlled integrati
 
 ### Transactional Outbox
 
-Used by Booking, Payment, Matching (and others emitting domain events).
+Phase 5 implements this in Booking and Payment. Matching remains a future producer.
 
 1. Business change and outbox row written in same DB transaction.
 1. Outbox publisher reads unpublished rows.
@@ -112,7 +114,7 @@ Used by Booking, Payment, Matching (and others emitting domain events).
 
 This prevents "DB committed but event lost" and "event published but DB rolled back" classes of bugs.
 
-### Saga (Booking-Payment)
+### Saga (Booking-Payment, planned for Phase 6)
 
 - Booking creates reservation (`PENDING_PAYMENT`).
 - Payment processes intent.

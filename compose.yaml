@@ -10,6 +10,7 @@ services:
       IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:-identity_local_only}
       BOOKING_DB_PASSWORD: ${BOOKING_DB_PASSWORD:-booking_local_only}
       PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-payment_local_only}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification_local_only}
     ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
     volumes:
       - postgres-data:/var/lib/postgresql/data

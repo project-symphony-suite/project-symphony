@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Symphony domain event v1",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "occurred_at",
+    "producer",
+    "aggregate_type",
+    "aggregate_id",
+    "correlation_id",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "event_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "producer": {
+      "type": "string"
+    },
+    "aggregate_type": {
+      "type": "string"
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "causation_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "booking.created"
+        },
+        "aggregate_type": {
+          "const": "booking"
+        },
+        "producer": {
+          "const": "booking-service"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "booking_id",
+            "customer_user_id",
+            "property_unit_id",
+            "revision"
+          ],
+          "properties": {
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "property_unit_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "const": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "booking.cancelled"
+        },
+        "aggregate_type": {
+          "const": "booking"
+        },
+        "producer": {
+          "const": "booking-service"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "booking_id",
+            "customer_user_id",
+            "property_unit_id",
+            "revision"
+          ],
+          "properties": {
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "property_unit_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "const": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "payment.authorized"
+        },
+        "aggregate_type": {
+          "const": "payment"
+        },
+        "producer": {
+          "const": "payment-service"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "booking_id",
+            "customer_user_id",
+            "payment_id",
+            "amount_minor",
+            "currency"
+          ],
+          "properties": {
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "amount_minor": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "payment.failed"
+        },
+        "aggregate_type": {
+          "const": "payment"
+        },
+        "producer": {
+          "const": "payment-service"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "booking_id",
+            "customer_user_id",
+            "payment_id",
+            "amount_minor",
+            "currency"
+          ],
+          "properties": {
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "amount_minor": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

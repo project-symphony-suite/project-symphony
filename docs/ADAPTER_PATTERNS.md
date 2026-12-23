@@ -38,7 +38,9 @@ The HTTP client adapter owns URL construction, response decoding, and timeout po
 ```python
 class ListingIndex(Protocol):
     def upsert(self, document: dict[str, object]) -> None: ...
-    def search(self, terms: list[str], city: str | None, limit: int) -> list[tuple[int, dict[str, object]]]: ...
+    def search(
+        self, terms: list[str], city: str | None, limit: int
+    ) -> list[tuple[int, dict[str, object]]]: ...
 ```
 
 Search uses `InMemoryListingIndex` behind this protocol. Analytics follows the same boundary with `EventSink`; its in-memory implementation counts synthetic event types without retaining payload attributes.

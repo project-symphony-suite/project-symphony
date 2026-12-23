@@ -21,3 +21,4 @@ create_service_role_and_database() {
 create_service_role_and_database identity "$IDENTITY_DB_PASSWORD"
 create_service_role_and_database booking "$BOOKING_DB_PASSWORD"
 create_service_role_and_database payment "$PAYMENT_DB_PASSWORD"
+create_service_role_and_database notification "${NOTIFICATION_DB_PASSWORD:-notification_local_only}"
