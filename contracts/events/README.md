@@ -4,8 +4,8 @@
 
 | Topic | Publisher | Events | Groups |
 |---|---|---|---|
-| ps.booking.v1 | booking-service | booking.created, booking.cancelled | ps.search.v1, ps.analytics.v1, ps.notification.v1 |
-| ps.payment.v1 | payment-service | payment.authorized, payment.failed | ps.analytics.v1, ps.notification.v1 |
+| ps.booking.v1 | booking-service | booking.created, booking.confirmed, booking.cancelled, booking.expired | ps.payment.v1.saga, ps.search.v1, ps.analytics.v1, ps.notification.v1 |
+| ps.payment.v1 | payment-service | payment.authorized, payment.failed, payment.voided | ps.booking.v1.saga, ps.analytics.v1, ps.notification.v1 |
 
 Use UTF-8 JSON. The Kafka key is the aggregate UUID, equal to the payload's booking or payment ID. The correlation ID is the booking UUID in both domains. Event IDs identify immutable facts across retries. Consumers tolerate new fields. Change the topic suffix and schema together for breaking changes. Keep credentials, contact details, raw requests and provider payloads out of the log.
 
@@ -14,3 +14,12 @@ Each topic has three partitions in local Compose with one replica. Domain record
 Start Kafka and RabbitMQ with `docker compose --profile core up -d kafka rabbitmq`. Run `make topics` before workers start. The command checks existing settings and fails on drift. Inspect the topic before planning any change to partitions or retention. Increasing the partition count can change key placement.
 
 Each group commits progress independently. A failed sink must either recover or confirm dead-letter publication before skipping a record. Monitor group lag with `docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:29092 --all-groups --describe`. Investigate a growing lag or dead-letter backlog before retention expires. Fix the cause, replay the original immutable event from the source partition with its original ID and key, and verify the target side effect before closing the incident. Avoid resetting a live group or blindly replaying an entire topic.
+
+## Saga compatibility
+
+Deploy Search, Analytics and Notification before enabling saga producers. Install service migrations first and provision both saga dead-letter topics with `make topics`. Upgrade Payment before Booking. Consumers read the existing v1 streams from their own group offsets.
+
+- A new `booking.created` includes `payment_id`, `amount_minor`, `currency` and `expires_at` as a set. Payment uses this exact intent ID and amount. Never charge a historical creation without these fields. A partial instruction fails validation.
+- Revision 1 means pending. Revision 2 confirms, cancels or expires a pending booking. Revision 3 cancels a confirmed booking. A historical cancellation at revision 2 can omit the payment ID. Saga producers include it on every transition.
+- `payment.voided` has the authorization payload shape. It records reversal of an authorization. No capture or refund occurs. Booking compares the expected payment ID, customer, currency and amount before accepting an outcome.
+- The event examples illustrate alternative outcomes independently. They do not represent a single ordered history. Keep the aggregate ID as the Kafka key and the booking ID as the correlation ID.
