@@ -52,9 +52,9 @@ The MinIO container uses the pinned `ghcr.io/netvark/minio` community mirror bec
 
 ## PostgreSQL databases
 
-The first initialization creates `identity`, `booking`, and `payment` databases, each owned by its matching local role. The `symphony` bootstrap role is an admin for initialization only. Override the service passwords in untracked `.env`. The init script only runs on an empty data volume; `make infra-reset` reinitializes it. This local setup mirrors the database-per-service ownership model; production still requires individually scoped credentials, network policy, and managed secret storage.
+The first initialization creates `identity`, `booking`, `payment`, and `notification` databases, each owned by its matching local role. The `symphony` bootstrap role is an admin for initialization only. Override the service passwords in untracked `.env`. The init script only runs on an empty data volume; `make infra-reset` reinitializes it. This local setup mirrors the database-per-service ownership model; production still requires individually scoped credentials, network policy, and managed secret storage.
 
-Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, and `PAYMENT_DATABASE_URL`; their local-only defaults are in `.env.example`. After the database engine is running and initialized, run `make migrate` from the relevant service repository. Migration commands and the pinned dbmate version are described in [DATABASE_MIGRATIONS.md](DATABASE_MIGRATIONS.md). The service migration command will not create a missing database.
+Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, `PAYMENT_DATABASE_URL`, and `NOTIFICATION_DATABASE_URL`; their local-only defaults are in `.env.example`. After the database engine is running and initialized, run `make migrate` from the relevant service repository. Migration commands and the pinned dbmate version are described in [DATABASE_MIGRATIONS.md](DATABASE_MIGRATIONS.md). The service migration command will not create a missing database.
 
 ## Troubleshooting and verification
 
@@ -97,3 +97,24 @@ Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, and
 - Config-only validation works without a running daemon: `docker compose --profile core --profile full --profile observability config --quiet`.
 
 `make infra-check` validates the Compose model, requires a running Docker daemon, and checks health for core services. Set `SYMPHONY_CHECK_FULL=1` or `SYMPHONY_CHECK_OBSERVABILITY=1` to include those profiles after starting them.
+
+## Phase 5 messaging verification
+
+Use synthetic records only. Run `docker compose --profile core --profile full up -d --wait postgres redis kafka rabbitmq opensearch clickhouse` and then `make topics`. A fresh PostgreSQL volume creates the Notification role and database. For an existing volume, run `docker compose exec -T postgres sh /docker-entrypoint-initdb.d/10-init-databases.sh` after bringing the container up with its configured environment. This only creates missing roles and databases. Run `make migrate` in Booking, Payment and Notification. See the [event catalog](../contracts/events/README.md) for topic ownership and retention.
+
+### Run the workers
+
+Use separate shells in the indicated service repositories. Export `KAFKA_BOOTSTRAP_SERVERS=localhost:9092` in each. For the Java services, run `make build`, set the corresponding service database URL from the local environment example, and start each packaged JAR with Java 21. Use `HTTP_PORT=18101` for Booking and `HTTP_ADDR=:18102` for Payment. A second Payment instance on `:18103` with `SIMULATOR_APPROVE=false` exercises the decline path.
+
+- Search uses `OPENSEARCH_URL=http://127.0.0.1:9200 uv run --locked python -m search_service.worker`.
+- Analytics uses `CLICKHOUSE_URL=http://127.0.0.1:8123 CLICKHOUSE_PASSWORD=symphony_local_only uv run --locked python -m analytics_service.worker`.
+- Notification uses `npm ci`, `npm run build` and `npm run worker` with local PostgreSQL and RabbitMQ defaults.
+
+### Observed end-to-end drill
+
+1. Seed a synthetic property, unit and one available night at 1250 USD minor units in Booking. Create a booking through `POST /v1/bookings` and repeat with the same idempotency key. Both responses returned the same booking ID. Poll OpenSearch `GET /booking_state_v1/_doc/{booking_id}` until revision 1 appears. An immediate read can return 404 while Kafka delivery is pending.
+1. Send distinct synthetic intents for the same booking through `POST /v1/payments/intents` to the approving and declining simulators. Replaying each request with its original key reproduced HTTP 201 and 402 respectively. Cancel via `POST /v1/bookings/{id}/cancel`.
+1. The two PostgreSQL outboxes contained four acknowledged events. Read the matching Kafka records by correlation ID without committing consumer offsets. Each key equaled the aggregate ID and all four records passed the JSON Schema. Search reached CANCELLED at revision 2. ClickHouse returned four events with `FINAL` filtered by the event IDs. Notification recorded four sent rows with one attempt each.
+1. Stop the processes. Remove only the generated fixture rows and search document using their unique IDs. Kafka retains the synthetic events for seven days. Resetting consumer offsets after deleting fixture data can recreate those projections.
+
+This drill exercises asynchronous fan-out. Booking confirmation and compensation after payment belong to the Phase 6 saga. A broker acknowledgement and a database commit are separate operations. If the relay crashes between them, the same event can arrive twice. Search compares revisions, Analytics reads immutable event IDs with FINAL, and Notification stores each ID once before queue dispatch.

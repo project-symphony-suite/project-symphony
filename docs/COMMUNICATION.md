@@ -59,6 +59,8 @@ All events include:
 
 ### Initial event catalog
 
+The table below describes the target architecture. The [Phase 5 catalog](../contracts/events/README.md) lists the four implemented events, their precise routing and their retention windows. Payment events reach Analytics and Notification. Booking participates as a payment consumer in Phase 6.
+
 | Event | Producer | Consumers | Purpose |
 |---|---|---|---|
 | `identity.user.created` | Identity | Analytics, Notification | Welcome flow, analytics |

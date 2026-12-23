@@ -1,7 +1,7 @@
 # Quality Standards (Local Enforcement Before CI/CD)
 
 **Status:** Implemented and verified for the platform repo (Phase 2, Epic 2.1.2); the documented local toolchain is installed, `make check` passes, and the pre-commit hook blocks malformed YAML. Service-specific checks activate in each service's separate repository.\
-**Purpose:** Enforce Project Symphony engineering standards locally with fast, deterministic, non-zero-failing checks. GitHub Actions will later reuse the same commands; CI is not the first quality gate.
+**Purpose:** Enforce Project Symphony engineering standards locally with fast, deterministic, non-zero-failing checks. GitHub Actions reuse the same commands; CI is not the first quality gate.
 
 ## 1. Principles
 
@@ -106,7 +106,7 @@ Scans must be documented with install steps and pinned versions.
 - No integration test may hit real external providers; use simulators/mocks.
 - External integrations must use port/adapter boundaries: domain tests use fakes; each adapter passes the same port contract tests; provider SDKs isolated to adapter packages/modules.
 
-## 9. CI Compatibility (Future GitHub Actions)
+## 9. CI Compatibility (GitHub Actions)
 
 - GitHub Actions workflows must call the same `make`/task commands.
 - No separate “CI-only” quality policy.
@@ -163,7 +163,7 @@ Exceptions are rare and temporary.
 - [x] Secret scanning configured (`.gitleaks.toml` + `make scan`).
 - [ ] Dependency scanning for service repos (activated when dependency manifests exist).
 - [ ] Service command contracts implemented in each service repo.
-- [ ] CI workflows reusing same commands (Phase 12).
+- [x] CI workflows reusing local commands across all ten repositories (delivered before Phase 5).
 
 ## Required pull requests before Phase 5
 
