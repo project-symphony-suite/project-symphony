@@ -1,32 +1,42 @@
-%% Booking Payment Saga (Happy + Compensation)
 sequenceDiagram
   autonumber
   participant C as Client
-  participant GW as API Gateway
-  participant B as Booking Service
-  participant DBB as Booking DB
+  participant B as Booking
+  participant DB as Booking DB
   participant K as Kafka
-  participant P as Payment Service
-  participant DBP as Payment DB
-  participant N as Notification Service
+  participant P as Payment
+  participant PD as Payment DB
+  participant W as Search, Analytics and Notification
 
-  C->>GW: POST /v1/bookings (Idempotency-Key)
-  GW->>B: Create booking
-  B->>DBB: Tx: create booking(PENDING_PAYMENT) + outbox(booking.created)
-  DBB-->>B: committed
-  B-->>GW: 202/201 booking pending
-  GW-->>C: Booking pending payment
-
-  B->>K: publish booking.created
-  P->>K: consume booking.created (or command path)
-  P->>DBP: Tx: create payment_intent + outbox(payment.authorized/failed)
-  DBP-->>P: committed
-  P->>K: publish payment.authorized
-
-  K->>B: consume payment.authorized
-  B->>DBB: Tx: booking CONFIRMED + outbox(booking.confirmed)
-  B->>K: publish booking.confirmed
-  K->>N: consume booking.confirmed
-  N-->>C: confirmation (simulated)
-
-  Note over B,P: Failure path: payment.failed/timeout => Booking cancels/expires + inventory released + notification sent
+  C->>B: Create booking with idempotency key
+  B->>DB: Lock nights, reserve inventory, store pending booking and outbox
+  DB-->>B: Commit
+  B-->>C: 201 pending payment
+  B->>K: booking.created with intent ID, quote and deadline
+  K->>P: Deliver by booking ID
+  P->>PD: Deduplicate and record simulated outcome with outbox
+  alt Authorization before deadline
+    P->>K: payment.authorized
+    K->>B: Deliver outcome
+    B->>DB: Confirm booking and held nights atomically
+    B->>K: booking.confirmed
+    K->>W: Project confirmed state
+  else Authorization declined
+    P->>K: payment.failed
+    K->>B: Deliver failure
+    B->>DB: Cancel and release held nights
+    B->>K: booking.cancelled
+    K->>W: Project cancellation
+  else Deadline reached
+    B->>DB: Expire booking and release held nights
+    B->>K: booking.expired
+    K->>W: Project expiry
+  end
+  opt Booking cancelled or expired
+    K->>P: Deliver terminal booking event
+    P->>PD: Close saga and void any outstanding authorization
+    opt Authorization reversed
+      P->>K: payment.voided
+      K->>W: Analytics and Notification process reversal
+    end
+  end

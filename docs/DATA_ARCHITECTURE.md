@@ -32,7 +32,7 @@
 
 - Tables: `properties`, `property_units`, `availability_slots`, `bookings`, `booking_guests`, `inventory_reservations`, `booking_outbox`.
 - Concerns: availability conflicts, idempotent booking creation, state machine (`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED`, `FAILED`).
-- The current transaction stores the pending booking, its idempotency result and the creation event. Cancellation writes its own event. Inventory reservation remains part of the Phase 6 workflow.
+- The current transaction stores the pending booking, its idempotency result and the creation event. Cancellation writes its own event. Phase 6 reserves every requested night in the creation transaction. Confirmation retains the allocation. Cancellation or expiry restores availability once.
 
 ### Payment (PostgreSQL)
 
@@ -114,12 +114,14 @@ Phase 5 implements this in Booking and Payment. Matching remains a future produc
 
 This prevents "DB committed but event lost" and "event published but DB rolled back" classes of bugs.
 
-### Saga (Booking-Payment, planned for Phase 6)
+### Saga (Booking-Payment)
+
+See the [implementation and verification guide](SAGA.md).
 
 - Booking creates reservation (`PENDING_PAYMENT`).
 - Payment processes intent.
 - On `payment.authorized` -> Booking confirms.
-- On `payment.failed`/timeout -> Booking cancels/expires and releases inventory.
+- On `payment.failed`/timeout -> Booking cancels/expires and releases inventory. Payment closes the saga and voids an outstanding authorization.
 - Compensating actions are explicit and idempotent.
 
 ### Idempotency

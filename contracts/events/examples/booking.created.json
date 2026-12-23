@@ -11,6 +11,10 @@
     "booking_id": "4f80d716-9ded-48d3-b81a-000000000005",
     "customer_user_id": "4f80d716-9ded-48d3-b81a-000000000006",
     "property_unit_id": "4f80d716-9ded-48d3-b81a-000000000007",
-    "revision": 1
+    "revision": 1,
+    "payment_id": "4f80d716-9ded-48d3-b81a-000000000008",
+    "amount_minor": 1250,
+    "currency": "USD",
+    "expires_at": "2030-01-01T00:05:01Z"
   }
 }

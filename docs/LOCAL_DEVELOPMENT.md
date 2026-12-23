@@ -98,6 +98,10 @@ Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, `PA
 
 `make infra-check` validates the Compose model, requires a running Docker daemon, and checks health for core services. Set `SYMPHONY_CHECK_FULL=1` or `SYMPHONY_CHECK_OBSERVABILITY=1` to include those profiles after starting them.
 
+## Phase 6 saga verification
+
+Follow the [isolated saga drill](SAGA.md) for current Booking and Payment behavior. In Kafka mode, Payment now consumes booking creation and initiates authorization automatically. The manual intents below describe the earlier Phase 5 run.
+
 ## Phase 5 messaging verification
 
 Use synthetic records only. Run `docker compose --profile core --profile full up -d --wait postgres redis kafka rabbitmq opensearch clickhouse` and then `make topics`. A fresh PostgreSQL volume creates the Notification role and database. For an existing volume, run `docker compose exec -T postgres sh /docker-entrypoint-initdb.d/10-init-databases.sh` after bringing the container up with its configured environment. This only creates missing roles and databases. Run `make migrate` in Booking, Payment and Notification. See the [event catalog](../contracts/events/README.md) for topic ownership and retention.

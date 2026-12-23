@@ -59,16 +59,18 @@ All events include:
 
 ### Initial event catalog
 
-The table below describes the target architecture. The [Phase 5 catalog](../contracts/events/README.md) lists the four implemented events, their precise routing and their retention windows. Payment events reach Analytics and Notification. Booking participates as a payment consumer in Phase 6.
+The table below describes the target architecture. The [event catalog](../contracts/events/README.md) lists the current events, their precise routing and their retention windows. Payment events reach Analytics and Notification. Phase 6 adds the [saga](SAGA.md) with confirmation, expiry and reversal. Booking consumes payment outcomes and Payment consumes booking changes.
 
 | Event | Producer | Consumers | Purpose |
 |---|---|---|---|
 | `identity.user.created` | Identity | Analytics, Notification | Welcome flow, analytics |
-| `booking.created` | Booking | Analytics, Search (optional), Notification | Track booking start |
+| `booking.created` | Booking | Payment, Search, Notification, Analytics | Authorize a quoted booking and project pending state |
 | `booking.confirmed` | Booking | Search, Notification, Analytics | Confirmation fan-out |
-| `booking.cancelled` | Booking | Search, Notification, Analytics | Release/notify/report |
+| `booking.cancelled` | Booking | Payment, Search, Notification, Analytics | Close the saga and reverse an outstanding authorization |
 | `payment.authorized` | Payment | Booking, Analytics, Notification | Confirm booking |
 | `payment.failed` | Payment | Booking, Analytics, Notification | Trigger compensation |
+| `booking.expired` | Booking | Payment, Search, Notification, Analytics | Release inventory and close authorization |
+| `payment.voided` | Payment | Booking, Analytics, Notification | Record reversal of authorization |
 | `payment.refunded` | Payment | Booking, Analytics, Notification | Refund lifecycle |
 | `ride.requested` | Matching/Ride | Analytics, Notification | Ride workflow |
 | `ride.matched` | Matching | Notification, Analytics | Driver/rider update |

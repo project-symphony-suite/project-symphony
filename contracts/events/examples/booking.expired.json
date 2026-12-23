@@ -1,0 +1,17 @@
+{
+  "event_id": "4f80d716-9ded-48d3-b81a-000000000011",
+  "event_type": "booking.expired",
+  "event_version": 1,
+  "occurred_at": "2030-01-01T00:05:11Z",
+  "producer": "booking-service",
+  "aggregate_type": "booking",
+  "aggregate_id": "4f80d716-9ded-48d3-b81a-000000000005",
+  "correlation_id": "4f80d716-9ded-48d3-b81a-000000000005",
+  "payload": {
+    "booking_id": "4f80d716-9ded-48d3-b81a-000000000005",
+    "customer_user_id": "4f80d716-9ded-48d3-b81a-000000000006",
+    "property_unit_id": "4f80d716-9ded-48d3-b81a-000000000007",
+    "revision": 2,
+    "payment_id": "4f80d716-9ded-48d3-b81a-000000000008"
+  }
+}

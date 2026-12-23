@@ -43,7 +43,26 @@ def test_event(path: Path) -> None:
         {"event_id": "invalid"},
         {"event_version": 2},
         {"producer": "unknown"},
-        {"event_type": "booking.confirmed"},
+        {"event_type": "booking.unknown"},
     ):
         with pytest.raises(ValidationError):
             VALIDATOR.validate({**event, **change})
+
+
+def test_legacy_creation_is_valid_but_partial_payment_instructions_are_not() -> None:
+    event = json.loads((ROOT / "examples/booking.created.json").read_text())
+    for field in ("payment_id", "currency", "amount_minor", "expires_at"):
+        del event["payload"][field]
+        if field != "expires_at":
+            with pytest.raises(ValidationError):
+                VALIDATOR.validate(event)
+    VALIDATOR.validate(event)
+
+
+def test_cancellation_after_confirmation_requires_payment_reference() -> None:
+    event = json.loads((ROOT / "examples/booking.cancelled.json").read_text())
+    event["payload"]["revision"] = 3
+    with pytest.raises(ValidationError):
+        VALIDATOR.validate(event)
+    event["payload"]["payment_id"] = event["event_id"]
+    VALIDATOR.validate(event)

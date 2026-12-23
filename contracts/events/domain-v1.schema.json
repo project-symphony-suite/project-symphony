@@ -88,7 +88,47 @@
             "revision": {
               "type": "integer",
               "const": 1
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "amount_minor": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
             }
+          },
+          "dependentRequired": {
+            "payment_id": [
+              "amount_minor",
+              "currency",
+              "expires_at"
+            ],
+            "amount_minor": [
+              "payment_id",
+              "currency",
+              "expires_at"
+            ],
+            "currency": [
+              "payment_id",
+              "amount_minor",
+              "expires_at"
+            ],
+            "expires_at": [
+              "payment_id",
+              "amount_minor",
+              "currency"
+            ]
           }
         }
       }
@@ -127,8 +167,27 @@
             },
             "revision": {
               "type": "integer",
-              "const": 2
+              "enum": [
+                2,
+                3
+              ]
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid"
             }
+          },
+          "if": {
+            "properties": {
+              "revision": {
+                "const": 3
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "payment_id"
+            ]
           }
         }
       }
@@ -183,6 +242,142 @@
       "properties": {
         "event_type": {
           "const": "payment.failed"
+        },
+        "aggregate_type": {
+          "const": "payment"
+        },
+        "producer": {
+          "const": "payment-service"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "booking_id",
+            "customer_user_id",
+            "payment_id",
+            "amount_minor",
+            "currency"
+          ],
+          "properties": {
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "amount_minor": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "booking.confirmed"
+        },
+        "aggregate_type": {
+          "const": "booking"
+        },
+        "producer": {
+          "const": "booking-service"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "booking_id",
+            "customer_user_id",
+            "property_unit_id",
+            "revision",
+            "payment_id"
+          ],
+          "properties": {
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "property_unit_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "const": 2
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "booking.expired"
+        },
+        "aggregate_type": {
+          "const": "booking"
+        },
+        "producer": {
+          "const": "booking-service"
+        },
+        "payload": {
+          "type": "object",
+          "required": [
+            "booking_id",
+            "customer_user_id",
+            "property_unit_id",
+            "revision",
+            "payment_id"
+          ],
+          "properties": {
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "property_unit_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "const": 2
+            },
+            "payment_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "payment.voided"
         },
         "aggregate_type": {
           "const": "payment"

@@ -63,6 +63,8 @@ The [event catalog](../contracts/events/README.md) defines two event streams and
 - Demonstrate 2PC conceptually; implement saga/outbox practically.
 - Exit criteria: booking/payment consistency verified under success/failure/duplicate/timeout cases.
 
+The [Phase 6 drill](SAGA.md) covers offline recovery, duplicate submissions, declines, expiry and authorization reversal. Changes are proposed in separate PRs for owner review.
+
 ## Phase 7 — Security Architecture
 
 **Goal:** Secure-by-default system.
