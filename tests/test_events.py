@@ -71,3 +71,20 @@ def test_cancellation_after_confirmation_requires_payment_reference() -> None:
         check_event(event)
     event["payload"]["payment_id"] = event["event_id"]
     check_event(event)
+
+
+def test_currency_v1() -> None:
+    fixture = json.loads((ROOT / "currency-v1.json").read_text())
+    assert SCHEMA["$defs"]["currency"]["enum"] == fixture["supported"]
+    assert {"USD", "JPY", "KWD"} <= set(fixture["supported"])
+    for path in EXAMPLES:
+        event = json.loads(path.read_text())
+        payload = event["payload"]
+        if "currency" in payload:
+            for code in ("USD", "JPY", "KWD"):
+                payload["currency"] = code
+                check_event(event)
+            for code in fixture["rejected"]:
+                payload["currency"] = code
+                with pytest.raises(ValidationError):
+                    check_event(event)
