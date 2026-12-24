@@ -23,3 +23,9 @@ Deploy Search, Analytics and Notification before enabling saga producers. Instal
 - Revision 1 means pending. Revision 2 confirms, cancels or expires a pending booking. Revision 3 cancels a confirmed booking. A historical cancellation at revision 2 can omit the payment ID. Saga producers include it on every transition.
 - `payment.voided` has the authorization payload shape. It records reversal of an authorization. No capture or refund occurs. Booking compares the expected payment ID, customer, currency and amount before accepting an outcome.
 - The event examples illustrate alternative outcomes independently. They do not represent a single ordered history. Keep the aggregate ID as the Kafka key and the booking ID as the correlation ID.
+
+## Currency v1
+
+[currency-v1.json](currency-v1.json) pins Booking's ISO 4217 List One snapshot (2026-09-17), limited to non-fund currencies with numeric minor units. Codes are exact uppercase ASCII. Amounts are integer minor units, so 100 represents USD 1.00, JPY 100 or KWD 0.100. The empty legacyBooking object means no payment fields. Never infer a currency for historical data.
+
+Before rollout audit existing rows and replayable events. Quarantine unsupported values and reconcile with source records before replay. For additions, regenerate the schema and consumer snapshots, compare every code with Booking and Payment, deploy readers and database catalogs first, then enable writers. Preserve old codes for replay. Removing codes or changing units requires a new version and migration. Roll back producers before readers.
