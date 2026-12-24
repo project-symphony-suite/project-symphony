@@ -98,6 +98,12 @@ Service connection URLs are `IDENTITY_DATABASE_URL`, `BOOKING_DATABASE_URL`, `PA
 
 `make infra-check` validates the Compose model, requires a running Docker daemon, and checks health for core services. Set `SYMPHONY_CHECK_FULL=1` or `SYMPHONY_CHECK_OBSERVABILITY=1` to include those profiles after starting them.
 
+## Post-audit local verification
+
+Payment applied migration `20261224020000` with five applied and zero pending. Both foreign keys validated against 155 currencies. Payment passed 31 tests. Search passed 68 tests and both synthetic listings were replayed with source-verified USD prices. The v2 cache refreshed and v1 was retained. The single-node OpenSearch primary was active with one unassigned replica.
+
+For another environment follow the [Payment migration](https://github.com/project-symphony-suite/payment-service#currency-v1) and [Search reindex](https://github.com/project-symphony-suite/search-service#migrating-listing-prices) instructions. Run the service integration suites against disposable local dependencies. Do not infer a currency for existing documents.
+
 ## Phase 6 saga verification
 
 Follow the [isolated saga drill](SAGA.md) for current Booking and Payment behavior. In Kafka mode, Payment now consumes booking creation and initiates authorization automatically. The manual intents below describe the earlier Phase 5 run.

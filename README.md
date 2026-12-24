@@ -4,8 +4,11 @@ Project Symphony is a polyglot, production-grade distributed systems laboratory.
 
 ## Status
 
-**Phase:** Phase 3 service slices are implemented and pushed; Phase 4 is in progress. Phase 2 was approved 2026-12-20. See `docs/TODO.md` and `docs/ROADMAP.md`.\
-**Application code:** All nine independent service repositories have operational APIs, domain slices, local quality gates, and documented run commands. Provider/storage boundaries use simulator or in-memory adapters for Phase 3. Durable databases and messaging remain sequenced under Phases 4 and 5.
+Phases 1–6 and quality hardening (6.1) are complete. [Phase 7](docs/TODO.md#phase-7--security-architecture) awaits owner approval. Read the [security baseline](docs/SECURITY.md) before proposing changes.
+
+The nine services now include persistent stores, Kafka outboxes, RabbitMQ dispatch and the [Booking and Payment saga](docs/SAGA.md). Use the service READMEs for current APIs and local dependencies.
+
+Read the [Phase 7 handoff](docs/PHASE_7_HANDOFF.md) for the verified baseline and first review steps.
 
 ## Goals
 

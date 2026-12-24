@@ -40,10 +40,12 @@
 - Concerns: idempotency keys, immutable ledger entries, reconciliation state, safe retries.
 - Rule: money-like records are append-oriented; corrections use compensating records.
 
-### Matching (PostgreSQL + Redis)
+Both Booking and Payment enforce [currency v1](../contracts/events/README.md#currency-v1) using service-owned catalogs.
 
-- PostgreSQL: `ride_requests`, `ride_offers`, `rides`, `matching_outbox`.
-- Redis: driver availability sets, active offers, geo lookup feed, short TTL locks.
+### Matching (Redis today, PostgreSQL planned)
+
+- Planned PostgreSQL tables: `ride_requests`, `ride_offers`, `rides`, `matching_outbox`.
+- Redis creates the ride and its driver reservation atomically. Acceptance requires a live offer and a lock owned by that ride. Location owns geo lookups.
 - Concerns: offer expiry, duplicate accept prevention, idempotent state transitions.
 
 ### Location (Redis)
@@ -65,9 +67,9 @@
 
 ### Search (OpenSearch)
 
-- Indexes: `listings_v1`, `drivers_v1` (optional), `suggestions_v1`.
+- Indexes: `listings_v2`, `drivers_v1` (optional), `suggestions_v1`.
 - Concerns: denormalized read models, idempotent indexing, versioned index mappings, reindex strategy.
-- `listings_v1` uses strict versioned mappings and document-ID upserts. `city_normalized` is an adapter-owned keyword field; callers cannot supply it. Listing writes invalidate the `ps:search:cache:v1:` Redis epoch. Search results expire after 30 seconds; Redis failures fall back to OpenSearch and are logged. OpenSearch failure makes readiness fail and search/index calls return `503`.
+- `listings_v2` requires a supported currency and positive integer minor units up to 9007199254740991. Reindex v1 only with source-verified currencies. `city_normalized` is an adapter-owned keyword field; callers cannot supply it. Listing writes invalidate the `ps:search:cache:v2:` Redis epoch. Search results expire after 30 seconds; Redis failures fall back to OpenSearch and are logged. OpenSearch failure makes readiness fail and search/index calls return `503`.
 
 The Kafka worker projects booking states into `booking_state_v1` by booking ID. External revisions prevent a delayed creation event from overwriting cancellation. Listing inventory is independent of this projection.
 

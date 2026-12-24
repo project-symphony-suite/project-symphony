@@ -9,7 +9,7 @@ ______________________________________________________________________
 
 ### Milestone 1.1 — Constitution and Governance
 
-**Status:** In Progress
+**Status:** Completed (see the Phase 1 review gate)
 
 #### Epic 1.1.1 — Master Constitution
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 
 ### Milestone 1.2 — Target Architecture
 
-**Status:** In Progress
+**Status:** Completed (see the Phase 1 review gate)
 
 #### Epic 1.2.1 — System & Service Architecture
 
@@ -92,7 +92,7 @@ ______________________________________________________________________
 
 ### Milestone 1.3 — Infrastructure, Security, Ops, Cost
 
-**Status:** In Progress
+**Status:** Completed (see the Phase 1 review gate)
 
 #### Epic 1.3.1 — Infra/Security/Deployment/Observability/DR
 
@@ -146,7 +146,7 @@ ______________________________________________________________________
 
 ### Milestone 1.4 — Diagrams and ADRs
 
-**Status:** In Progress
+**Status:** Completed (see the Phase 1 review gate)
 
 #### Epic 1.4.1 — Architecture Diagrams
 
@@ -304,6 +304,8 @@ ______________________________________________________________________
 ______________________________________________________________________
 
 ## Phase 3 — Polyglot Service Implementation (Foundations)
+
+**Phase status:** Completed. The evidence below records the original service slices. Later phases delivered persistence and messaging.
 
 **Repository organization:** All nine service repositories and this platform repository are now owned by the [`project-symphony-suite` GitHub organization](https://github.com/project-symphony-suite), transferred 2026-12-20. Repository ownership only changes remotes and module import paths; service runtime behavior is unchanged.
 
@@ -616,7 +618,7 @@ ______________________________________________________________________
 
 ## Phase 6 — Distributed Transactions and Consistency
 
-**Phase status:** Implemented and verified locally. Pull requests await review and merge by the owner. See the [reproducible drill and consistency review](SAGA.md).
+**Phase status:** Completed. All Phase 6 PRs merged after verification. See the [reproducible drill and consistency review](SAGA.md).
 
 ### Milestone 6.1 — Booking-Payment Saga
 
@@ -658,9 +660,9 @@ This cross-service phase is separate from the Booking and Payment milestone abov
 - [x] Document [runtime failure prevention](RUNTIME_SAFETY.md), including coverage limits and deliberate failure probes.
 - [x] Verify the required check on all ten Phase 6.1 PRs. Require it on the five stacked Phase 6 branches as well as the default branches.
 - [x] Confirm that disposable examples fail analysis for null dereferences, unknown names, forgotten awaits, promise chains and unchecked unwraps. Rerun the Booking and Payment recovery drill.
-- [ ] Before merging remaining Phase 6 PRs, verify green CI and **strictly over 95%** for both lines and branches in each repository. The baseline CI thresholds alone are insufficient.
+- [x] Verified passing GitHub checks and strictly over 95% line and branch coverage in all five Phase 6 service PRs before merge.
 
-Observed local coverage after hardening:
+Initial coverage before the final test changes (historical):
 
 | Phase 6 repository | Lines | Branches |
 | --- | --- | --- |
@@ -670,7 +672,21 @@ Observed local coverage after hardening:
 | Analytics | 89.97% | 78.26% |
 | Notification | 82.88% | 88.80% |
 
+Final Phase 6 coverage at merge (covered/total, lines then branches). Java counts were measured locally and the remaining counts in GitHub Actions.
+
+- [Booking](https://github.com/project-symphony-suite/booking-service/pull/3) 590/603 and 268/268
+- [Payment](https://github.com/project-symphony-suite/payment-service/pull/3) 739/763 and 345/351
+- [Search](https://github.com/project-symphony-suite/search-service/pull/3) 420/420 and 64/64
+- [Analytics](https://github.com/project-symphony-suite/analytics-service/pull/3) 307/307 and 44/44
+- [Notification](https://github.com/project-symphony-suite/notification-service/pull/3) 222/222 and 134/134
+
+The subsequent 18 audit issues are closed. See [local rollout evidence](LOCAL_DEVELOPMENT.md#post-audit-local-verification) and the [currency policy](../contracts/events/README.md#currency-v1).
+
 ## Phase 7 — Security Architecture
+
+**Phase status:** Not Started. Obtain owner approval before implementing 7.1. Begin with the [current authentication baseline](SECURITY.md).
+
+Read the [Phase 7 handoff](PHASE_7_HANDOFF.md) for the verified baseline and first review steps.
 
 ### Milestone 7.1 — Authentication & Authorization
 
@@ -680,6 +696,9 @@ Observed local coverage after hardening:
   - Expected result: Protected endpoints with role/ownership checks.
   - Verification: auth tests (positive/negative).
   - Learning: AuthN/AuthZ in distributed systems.
+  - [ ] Inventory routes and document the role and resource ownership matrix.
+  - [ ] Define issuer, audience, algorithm, token lifetime and trusted role source. Document compatibility with existing tokens.
+  - [ ] Verify authorization at the gateway and inside each affected service. Test missing and expired tokens, wrong audience or issuer, disallowed roles and cross-user requests. Confirm denied writes leave state unchanged.
 
 ### Milestone 7.2 — Secrets and Transport Security
 
