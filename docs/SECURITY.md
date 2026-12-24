@@ -1,5 +1,11 @@
 # Security Architecture
 
+## Baseline before Phase 7
+
+Identity issues 15-minute HS256 access tokens with issuer, subject, issued-at and expiry. It checks the issuer for profile access and rotates refresh tokens. Gateway verifies a JWT on GET /v1/users/me and forwards the four authentication routes.
+
+The following sections describe the target design. Explicit issuer and audience policy at Gateway, audience and role claims in Identity, and service-level role and ownership enforcement are Phase 7 work. See [milestone 7.1](TODO.md#milestone-71--authentication--authorization).
+
 ## 1. Security Goals
 
 - Protect user identities, credentials, and synthetic PII.
@@ -72,7 +78,7 @@ OWASP API Security and ASVS concepts are used as review checklists.
 - Log provider call metadata safely (no secrets/PII); propagate correlation IDs.
 - Circuit breakers prevent provider outages from cascading.
 
-## 6. Infrastructure Security
+## 7. Infrastructure Security
 
 - VPC with public/private subnet separation.
 - Security groups: deny by default, allow specific ports/sources.
@@ -83,7 +89,7 @@ OWASP API Security and ASVS concepts are used as review checklists.
 - Kubernetes: RBAC, namespaces, NetworkPolicies, Pod Security standards, resource limits, read-only root FS where possible.
 - Audit logging: CloudTrail/K8s audit logs/GitHub audit.
 
-## 7. Security in Messaging and Events
+## 8. Security in Messaging and Events
 
 - Broker auth/TLS (cloud/prod-like).
 - ACLs per service (produce/consume only needed topics).
@@ -91,14 +97,14 @@ OWASP API Security and ASVS concepts are used as review checklists.
 - No secrets/credentials in event payloads.
 - Dedupe/event IDs prevent replay side effects.
 
-## 8. Observability for Security
+## 9. Observability for Security
 
 - Structured audit logs for auth, authorization failures, admin actions, payment state changes.
 - Correlation IDs across request/event flows.
 - Alerts for suspicious patterns: login failures, token abuse, unusual refund/cancel rates, DLQ growth.
 - Immutable-ish log storage/retention in cloud.
 
-## 9. Secure SDLC
+## 10. Secure SDLC
 
 - Threat model per major service/workflow.
 - SAST/lint/type checks in CI.
@@ -107,6 +113,6 @@ OWASP API Security and ASVS concepts are used as review checklists.
 - Code review for security-sensitive changes.
 - Security tests: authZ tests, input validation, rate limit, token expiry/refresh, SSRF guard tests.
 
-## 10. Compliance/Scope Note
+## 11. Compliance/Scope Note
 
 This is a learning platform with simulated payments and synthetic data. It does **not** claim PCI DSS, SOC2, or GDPR compliance. We apply relevant controls as engineering practice and document gaps.

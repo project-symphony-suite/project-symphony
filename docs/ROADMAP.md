@@ -33,7 +33,7 @@ Architecture → Explanation → Approval → Implementation → Testing → Ver
 
 **Service-slice checkpoint (2026-12-21):** All nine service repositories now have tested Phase 3 APIs and domain behavior: Identity register/login/profile, Gateway identity routing/auth, Booking lifecycle, Payment simulator-backed intents, Search indexing/query, Location update/nearby, Matching nearest-driver selection through Location, Notification simulator delivery, and Analytics event ingestion/reporting. Each service's operational endpoints and quality checks remain in place. The reusable port/adapter conventions are documented in `docs/ADAPTER_PATTERNS.md`.
 
-Data-platform adapters remain sequenced under Phase 4 (PostgreSQL, Redis, OpenSearch, ClickHouse), queue/Kafka integrations under Phase 5, and WebSocket streaming under Phase 8. These are later-phase deliverables, not silently implemented ahead of their architecture gates. The updated service Docker images could not be rebuilt in this environment because Docker Desktop has no executable; their prior scaffold images were built at the scaffolding checkpoint.
+At the Phase 3 checkpoint, data-platform adapters were sequenced under Phase 4 (PostgreSQL, Redis, OpenSearch, ClickHouse), queue/Kafka integrations under Phase 5, and WebSocket streaming under Phase 8. These are later-phase deliverables, not silently implemented ahead of their architecture gates. The updated service Docker images could not be rebuilt in this environment because Docker Desktop has no executable; their prior scaffold images were built at the scaffolding checkpoint.
 
 ## Phase 4 — Database and Data Architecture
 
@@ -63,13 +63,15 @@ The [event catalog](../contracts/events/README.md) defines two event streams and
 - Demonstrate 2PC conceptually; implement saga/outbox practically.
 - Exit criteria: booking/payment consistency verified under success/failure/duplicate/timeout cases.
 
-The [Phase 6 drill](SAGA.md) covers offline recovery, duplicate submissions, declines, expiry and authorization reversal. Changes are proposed in separate PRs for owner review.
+The [Phase 6 drill](SAGA.md) covers offline recovery, duplicate submissions, declines, expiry and authorization reversal. The saga and quality hardening PRs have merged. See [the progress record](TODO.md) for coverage evidence.
 
 ## Phase 6.1 — Engineering Quality Hardening
 
-Extend the required PR check with language-specific analysis, coverage thresholds and failure-path tests. See [runtime safety](RUNTIME_SAFETY.md) for the verification procedure and remaining risks.
+Completed. Extended the required PR check with language-specific analysis, coverage thresholds and failure-path tests. See [runtime safety](RUNTIME_SAFETY.md) for the verification procedure and remaining risks.
 
 ## Phase 7 — Security Architecture
+
+**Status:** Awaiting explicit approval. Start with milestone 7.1 in [TODO](TODO.md).
 
 **Goal:** Secure-by-default system.
 

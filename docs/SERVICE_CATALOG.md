@@ -2,6 +2,8 @@
 
 This catalog defines the initial deployable services, ownership, interfaces, and dependencies. It is the source of truth for service boundaries.
 
+The interfaces below include design targets. Check the service READMEs and [current authentication baseline](SECURITY.md) for implemented routes. The ride sequence diagram includes future WebSocket and Kafka delivery.
+
 ## Ownership Rules
 
 - **External integration rule (no vendor lock-in):** any third-party/provider integration (payment gateway, SMS/email/push, maps/geocoding, object storage, etc.) is accessed via an internal port/interface owned by the service. Provider SDKs/HTTP specifics live in adapters. Domain/use-case code must not import vendor SDKs or provider types. Simulators are adapters.

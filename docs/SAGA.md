@@ -4,7 +4,7 @@
 
 ## Reproduce the drill
 
-Check out the Phase 6 Booking and Payment branches alongside this platform repository. Use Java 21, Maven, dbmate 2.39.0, Docker Compose and uv. Build the two packaged services from the platform directory.
+Check out the latest main branches of Booking and Payment alongside this platform repository. Use Java 21, Maven, dbmate 2.39.0, Docker Compose and uv. Build the two packaged services from the platform directory.
 
 ```sh
 make -C ../booking-service build
