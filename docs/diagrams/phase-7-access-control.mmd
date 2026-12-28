@@ -1,0 +1,21 @@
+flowchart TB
+    client([Client]) -->|"HTTPS · TLS 1.3 in 7.2"| gateway["API Gateway<br/>Verify ES256 and route permissions"]
+    gateway -->|"Register, login, refresh, logout, profile"| identity["Identity Service<br/>Issue access tokens and verify profile access"]
+    private["P-256 private signing key<br/>Identity only"] --> identity
+    identity -.->|"Publish public keys only"| jwks["Trusted JWKS<br/>Select by kid"]
+    jwks -.-> gateway
+    gateway -->|"Bearer token · mTLS in 7.2"| booking["Booking<br/>Verify JWT, guest role and owner"]
+    gateway -->|"Bearer token · mTLS in 7.2"| payment["Payment reads<br/>Verify JWT, guest role and customer"]
+    gateway -->|"Bearer token · mTLS in 7.2"| matching["Matching<br/>Verify JWT, rider or assigned driver"]
+    jwks -.-> booking
+    jwks -.-> payment
+    jwks -.-> matching
+    booking --> bdb[(Booking database)]
+    payment --> pdb[(Payment database)]
+    matching --> mdb[(Ride and reservation store)]
+    classDef verifier fill:#e6f3ff,stroke:#23649b,color:#102d47
+    classDef issuer fill:#dcf5ea,stroke:#20785c,color:#153b31
+    classDef key fill:#fff1d6,stroke:#a66b13,color:#55340c
+    class gateway,booking,payment,matching verifier
+    class identity,jwks issuer
+    class private key
