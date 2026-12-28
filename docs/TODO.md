@@ -688,6 +688,17 @@ The subsequent 18 audit issues are closed. See [local rollout evidence](LOCAL_DE
 
 Read the [Phase 7 handoff](PHASE_7_HANDOFF.md) for the verified baseline and first review steps.
 
+### Mandatory Phase 7 completion audit
+
+Phase 7 stays open until the owner-requested audit covers the final revisions of all Phase 7 PRs, including already merged work. Repeat affected checks after any subsequent change. Passing CI alone does not close this gate.
+
+- [ ] Inventory all Phase 7 PRs, reviewed revisions and affected repositories. Compare each diff with constitution §§5.1–5.6, quality standards, ADRs and service contracts.
+- [ ] Review naming, function scope, error handling, type safety, state transitions, logging, configuration and tests by hand. Record concrete findings with severity, source location, owner, remediation and regression evidence.
+- [ ] Repeat role and ownership tests at Gateway and direct service boundaries, including rejected writes, stale credentials, key rotation, concurrent transitions and log redaction. Review transport, secrets, containers and threat models against 7.2–7.4.
+- [ ] Run applicable local and integration checks, coverage and scans. Verify Required quality on every final PR head and reconcile merged revisions. Resolve findings or record explicit owner disposition. Attach the final audit report and learning review before declaring completion.
+
+Initial review of Identity #5 and Gateway #7 found dense claim validation, repeated lifetime literals, loosely typed claim access and inconsistent handling of fractional or null not-before dates. Retest the final branches. Key overlap and domain ownership remain open below.
+
 ### Milestone 7.1 — Authentication & Authorization
 
 - [ ] Task: Implement JWT auth, RBAC, and resource-level ABAC checks.
