@@ -1,5 +1,9 @@
 # Security Architecture
 
+## Phase 7.1 decision
+
+[ADR-0012](adr/0012-access-control.md) records why Identity signs access tokens with ES256 in the [target architecture](diagrams/phase-7-access-control.mmd). Follow [implementation progress](TODO.md#milestone-71--authentication--authorization) before relying on these controls.
+
 ## Baseline before Phase 7
 
 Identity issues 15-minute HS256 access tokens with issuer, subject, issued-at and expiry. It checks the issuer for profile access and rotates refresh tokens. Gateway verifies a JWT on GET /v1/users/me and forwards the four authentication routes.

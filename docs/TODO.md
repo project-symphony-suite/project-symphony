@@ -684,7 +684,7 @@ The subsequent 18 audit issues are closed. See [local rollout evidence](LOCAL_DE
 
 ## Phase 7 — Security Architecture
 
-**Phase status:** Not Started. Obtain owner approval before implementing 7.1. Begin with the [current authentication baseline](SECURITY.md).
+**Phase status:** 7.1 in progress. The owner approved [ES256](adr/0012-access-control.md) on 2026-12-28. See the [target architecture](diagrams/phase-7-access-control.mmd) and [authentication baseline](SECURITY.md). Service rollout and runtime verification remain open.
 
 Read the [Phase 7 handoff](PHASE_7_HANDOFF.md) for the verified baseline and first review steps.
 
@@ -696,8 +696,8 @@ Read the [Phase 7 handoff](PHASE_7_HANDOFF.md) for the verified baseline and fir
   - Expected result: Protected endpoints with role/ownership checks.
   - Verification: auth tests (positive/negative).
   - Learning: AuthN/AuthZ in distributed systems.
-  - [ ] Inventory routes and document the role and resource ownership matrix.
-  - [ ] Define issuer, audience, algorithm, token lifetime and trusted role source. Document compatibility with existing tokens.
+  - [x] Inventory routes and document the [proposed role and resource ownership matrix](adr/0012-access-control.md).
+  - [x] Define issuer, audience, algorithm, token lifetime and trusted role source. Document compatibility with existing tokens.
   - [ ] Verify authorization at the gateway and inside each affected service. Test missing and expired tokens, wrong audience or issuer, disallowed roles and cross-user requests. Confirm denied writes leave state unchanged.
 
 ### Milestone 7.2 — Secrets and Transport Security
