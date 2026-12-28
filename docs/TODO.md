@@ -700,6 +700,13 @@ Read the [Phase 7 handoff](PHASE_7_HANDOFF.md) for the verified baseline and fir
   - [x] Define issuer, audience, algorithm, token lifetime and trusted role source. Document compatibility with existing tokens.
   - [ ] Verify authorization at the gateway and inside each affected service. Test missing and expired tokens, wrong audience or issuer, disallowed roles and cross-user requests. Confirm denied writes leave state unchanged.
 
+#### 7.1 verification log, 2026-12-28
+
+- [x] Verify the first protected route locally on the Identity and Gateway feature branches. Gateway accepted an ES256 login token from the Go service. Both profile paths returned the registered synthetic user. Consumed and logged-out refresh tokens returned 401. The observed request logs contained no test credentials. A cold start initially returned 502 until Identity was ready. Wait for readiness before the first request.
+- [x] Run Gateway quality checks (14 tests including Redis) and Identity checks including PostgreSQL (83.29% statements, 80.95% instrumented lines). Invalid issuer, audience, expiry and unknown key tests reject access. An unauthorized role returns 403. See [ADR-0012](adr/0012-access-control.md).
+- [ ] Verify overlapping key rotation. Gateway accepts a provisioned public key set. Identity currently verifies only its active key. Coordinate cutover and refresh legacy sessions. Operator-provided driver UUIDs require a restart.
+- [ ] Apply and test the remaining domain and internal route policies. Verify cross-user denials, unchanged records and locks, log redaction and available telemetry. Review how role checks differ from ownership checks before closing 7.1.
+
 ### Milestone 7.2 — Secrets and Transport Security
 
 - [ ] Task: Implement secrets management and TLS strategy (local + cloud plan).
