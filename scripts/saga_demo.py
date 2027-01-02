@@ -13,11 +13,41 @@ from contextlib import contextmanager
 from pathlib import Path
 from uuid import UUID, uuid4
 
+import jwt
+from cryptography.hazmat.primitives.asymmetric import ec
+from jwt.algorithms import ECAlgorithm
+
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "saga" + uuid4().hex[:12]
 JAVA = os.getenv("JAVA", "java")
 DBMATE = os.getenv("DBMATE", "dbmate")
 SERVICES = ("booking", "payment")
+GUEST = uuid4()
+SIGNER = ec.generate_private_key(ec.SECP256R1())
+
+
+def public_keys() -> str:
+    public = json.loads(ECAlgorithm.to_jwk(SIGNER.public_key()))
+    return json.dumps(
+        {"keys": [{**public, "kid": PROJECT, "alg": "ES256", "use": "sig"}]}
+    )
+
+
+def guest_token() -> str:
+    issued = int(time.time())
+    return jwt.encode(
+        {
+            "iss": "identity-service",
+            "aud": "symphony-api",
+            "sub": str(GUEST),
+            "role": "guest",
+            "iat": issued,
+            "exp": issued + 300,
+        },
+        jwt.Key.load(SIGNER, "ES256"),
+        algorithm="ES256",
+        headers={"kid": PROJECT},
+    )
 
 
 def port() -> str:
@@ -90,13 +120,16 @@ def service(name: str, **settings: str) -> Generator[str, None, None]:
     env = {
         k: v
         for k, v in os.environ.items()
-        if not k.startswith(("KAFKA_", "SAGA_", "SIMULATOR_", "REDIS_"))
+        if not k.startswith(
+            ("KAFKA_", "SAGA_", "SIMULATOR_", "REDIS_", "JWT_", "PAYMENT_INTENT_TOKEN")
+        )
     }
     env.update(
         {
             f"{name.upper()}_DATABASE_URL": url(name),
             "HTTP_ADDR": ":" + http,
             "HTTP_PORT": http,
+            "JWT_JWKS": public_keys(),
             "KAFKA_BOOTSTRAP_SERVERS": "localhost:" + KAFKA,
             **settings,
         }
@@ -134,7 +167,11 @@ def post(endpoint: str, data: dict[str, str], key: str) -> tuple[int, bytes]:
     request = urllib.request.Request(
         endpoint,
         json.dumps(data).encode(),
-        headers={"Idempotency-Key": key, "Content-Type": "application/json"},
+        headers={
+            "Authorization": "Bearer " + guest_token(),
+            "Idempotency-Key": key,
+            "Content-Type": "application/json",
+        },
     )
     try:
         with urllib.request.urlopen(request, timeout=12) as response:
@@ -154,7 +191,8 @@ def booking_id(body: bytes) -> UUID:
 
 
 def reserve(host: str, contention: bool = False) -> tuple[UUID, UUID]:
-    prop, unit, user, key = (uuid4() for _ in range(4))
+    prop, unit, key = (uuid4() for _ in range(3))
+    user = GUEST
     sql(
         "booking",
         f"""

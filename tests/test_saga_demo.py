@@ -9,6 +9,7 @@ from email.message import Message
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
+import jwt
 import pytest
 
 from scripts import saga_demo as demo
@@ -145,3 +146,19 @@ def test_disposable_project_lifetime() -> None:
         assert compose.call_count == 6
         exercise.assert_called_once()
         compose.assert_called_with("down", "--volumes")
+
+
+def test_synthetic_guest_uses_only_disposable_public_keys() -> None:
+    public = jwt.PyJWKSet.from_json(demo.public_keys())[demo.PROJECT]
+    token = demo.guest_token()
+    claims = jwt.decode(
+        token,
+        public,
+        algorithms=["ES256"],
+        issuer="identity-service",
+        audience="symphony-api",
+    )
+    assert claims["sub"] == str(demo.GUEST)
+    assert claims["role"] == "guest"
+    assert claims["exp"] - claims["iat"] == 300
+    assert '"d":' not in demo.public_keys()

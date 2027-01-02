@@ -4,6 +4,16 @@
 
 [ADR-0012](adr/0012-access-control.md) records why Identity signs access tokens with ES256 in the [target architecture](diagrams/phase-7-access-control.mmd). Follow [implementation progress](TODO.md#milestone-71--authentication--authorization) before relying on these controls.
 
+## Phase 7.1 rollout for the private lab
+
+Roll out the [route matrix](adr/0012-access-control.md) in dependency order. The following settings apply to the Phase 7.1 service branches. Keep access on the private lab network until transport protection is verified.
+
+1. Configure Identity with a P-256 private PEM in `JWT_PRIVATE_KEY` and a unique `JWT_KEY_ID`. Distribute only the corresponding public verification set in `JWT_JWKS` to Gateway, Booking, Payment, Matching and Location. Provision driver UUIDs in Identity's `DRIVER_USER_IDS`. Restart to reload configuration.
+1. Give Matching and Location the same dedicated `LOCATION_LOOKUP_TOKEN`. Give only the relevant caller and receiver a distinct random 43–128 character base64url credential for each remaining internal operation. Payment uses `PAYMENT_INTENT_TOKEN`, Search uses `CATALOG_WRITE_TOKEN`, Notification uses `NOTIFICATION_DISPATCH_TOKEN` and Analytics uses separate `EVENT_INGEST_TOKEN` and `REPORT_READ_TOKEN`. Send credentials as bearer tokens. Do not route these operations through Gateway.
+1. Start the destination services first. Test direct calls with missing credentials, the wrong role and an unrelated account. After confirming service-side checks, set `BOOKING_SERVICE_URL`, `PAYMENT_SERVICE_URL`, `LOCATION_SERVICE_URL` and `MATCHING_SERVICE_URL` on Gateway to trusted origins. Unset an origin to disable its routes during rollback.
+1. For planned rotation, publish both public keys first. Change Identity's active signer and provide `JWT_PREVIOUS_KEY_ID` and `JWT_PREVIOUS_PUBLIC_KEY` for the retiring public key. After 15 minutes from the last old issuance, remove the previous settings and old JWKS entry, then reload. Revoke compromised keys immediately. User sessions still carrying HS256 access tokens need refresh or login.
+1. Run the [authenticated saga drill](SAGA.md) after building both JVM services. Check that booking confirmations debit inventory once, cancellation and failure restore it, and late approvals are voided. Review request IDs and statuses without printing headers or bodies.
+
 ## Baseline before Phase 7
 
 Identity issues 15-minute HS256 access tokens with issuer, subject, issued-at and expiry. It checks the issuer for profile access and rotates refresh tokens. Gateway verifies a JWT on GET /v1/users/me and forwards the four authentication routes.

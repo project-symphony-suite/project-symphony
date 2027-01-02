@@ -684,7 +684,7 @@ The subsequent 18 audit issues are closed. See [local rollout evidence](LOCAL_DE
 
 ## Phase 7 — Security Architecture
 
-**Phase status:** 7.1 in progress. The owner approved [ES256](adr/0012-access-control.md) on 2026-12-28. See the [target architecture](diagrams/phase-7-access-control.mmd) and [authentication baseline](SECURITY.md). Service rollout and runtime verification remain open.
+**Phase status:** 7.1 in progress. The owner approved [ES256](adr/0012-access-control.md) on 2026-12-28. See the [target architecture](diagrams/phase-7-access-control.mmd) and [authentication baseline](SECURITY.md). Local verification is recorded below. The service changes are under review. See the [rollout order](SECURITY.md#phase-71-rollout-for-the-private-lab).
 
 Read the [Phase 7 handoff](PHASE_7_HANDOFF.md) for the verified baseline and first review steps.
 
@@ -704,8 +704,16 @@ Read the [Phase 7 handoff](PHASE_7_HANDOFF.md) for the verified baseline and fir
 
 - [x] Verify the first protected route locally on the Identity and Gateway feature branches. Gateway accepted an ES256 login token from the Go service. Both profile paths returned the registered synthetic user. Consumed and logged-out refresh tokens returned 401. The observed request logs contained no test credentials. A cold start initially returned 502 until Identity was ready. Wait for readiness before the first request.
 - [x] Run Gateway quality checks (14 tests including Redis) and Identity checks including PostgreSQL (83.29% statements, 80.95% instrumented lines). Invalid issuer, audience, expiry and unknown key tests reject access. An unauthorized role returns 403. See [ADR-0012](adr/0012-access-control.md).
-- [ ] Verify overlapping key rotation. Gateway accepts a provisioned public key set. Identity currently verifies only its active key. Coordinate cutover and refresh legacy sessions. Operator-provided driver UUIDs require a restart.
-- [ ] Apply and test the remaining domain and internal route policies. Verify cross-user denials, unchanged records and locks, log redaction and available telemetry. Review how role checks differ from ownership checks before closing 7.1.
+
+#### 7.1 service verification, 2027-01-02
+
+- [x] Identity 786ff77 accepts a previous public key during rotation, rejects duplicate IDs and partial configuration, and rejects retired keys. Gateway 1cd8529 checks configured domain routes. Its 15 tests passed. The npm scan reported two moderate minimatch findings below the blocking threshold.
+- [x] Booking ba6dc17 and Payment cd2e796 passed 33 and 34 tests respectively. Line and branch coverage reached 96.78% and 95.95% for Booking, 95.61% and 95.17% for Payment. PostgreSQL tests covered foreign access and rejected cancellation. The [saga drill](SAGA.md) verified concurrent replay, confirmation, cancellation, failed payment and late authorization. Both inventory slots were restored in all compensation scenarios.
+- [x] Ran the live Gateway, Go Identity, Matching 894420a and Location 95e8410 flow with a real synthetic guest login and disposable signed driver fixtures. A guest location update returned 403. A guest token on the service-only nearby endpoint returned 401. Another rider's cancellation and a different driver's acceptance returned 404. The ride stayed requested until the assigned driver accepted. The tested service logs contained none of the checked bearer or login credentials. Separate Redis integration tests covered offer expiry and ownership.
+- [x] Search df3b8d5, Analytics 94385bd and Notification f99a8dd tested workload credentials. The shared ClickHouse instance hit its memory limit. A disposable ClickHouse instance passed the Analytics integration suite and was removed.
+- [ ] Coordinate rollout across reviewed revisions and repeat smoke checks on the integrated branches. Check role changes after refresh and key retirement across all instances. Service restarts are currently required for key and driver configuration. No production deployment.
+
+**Learning review.** A valid role permits a class of actions. Only the domain service can decide whether this specific caller owns the record. Matching checks the offer and driver lock in the same transition as acceptance. Booking checks the customer in the write predicate. The evidence of a safe denial includes the successful subsequent operation by the rightful owner.
 
 ### Milestone 7.2 — Secrets and Transport Security
 
