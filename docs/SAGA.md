@@ -44,3 +44,7 @@ The payment simulator performs authorization only. A void reverses that authoriz
 1. Run `make topics`. Deploy the updated Search, Analytics and Notification consumers first. They must understand the new terminal event types.
 1. Deploy Payment, then Booking with Kafka configured. The saga initiates payment from the quoted creation event. Legacy creations without payment instructions do not initiate a charge.
 1. Monitor pending holds beyond their deadlines, unpublished events, consumer lag and dead letters. If a deployment fails, stop new booking intake first. Keep the expiry and compensation paths available to settle in-flight bookings before reverting workers. Preserve the inbox, outbox and ledger history.
+
+## Phase 7.1 drill credentials
+
+The disposable drill creates a fresh P-256 signing key and a synthetic guest per process. Booking and Payment receive only its public verification set. Each booking request carries a five-minute guest token for the same owner, including retries and cancellation. This isolates the saga from live credentials. Identity issuance and refresh are tested separately. Run with the Phase 7.1 service JARs and the locked platform dependencies.
